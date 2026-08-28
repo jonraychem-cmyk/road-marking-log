@@ -1,5 +1,5 @@
 // v3 — Icelandic translation, fold work items, projectType fix
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 
 // ── PIN Lock ──────────────────────────────────────────────────────────────────
 const CORRECT_PIN = "180583";
@@ -18,19 +18,19 @@ function PinScreen({ onUnlock }) {
   };
   const del = () => setEntered(entered.slice(0, -1));
   const dots = Array.from({ length: CORRECT_PIN.length }, (_, i) => (
-    <div key={i} style={{ width:14, height:14, borderRadius:"50%", background: i < entered.length ? "#e8f0e8" : "transparent", border:"2px solid " + (i < entered.length ? "#e8f0e8" : "#444"), transition:"background 0.1s" }} />
+    <div key={i} style={{ width:14, height:14, borderRadius:"50%", background: i < entered.length ? "#f2c200" : "transparent", border:"2px solid " + (i < entered.length ? "#f2c200" : "#b8bcc1"), transition:"background 0.1s" }} />
   ));
   const keys = [["1","2","3"],["4","5","6"],["7","8","9"],["","0","\u232b"]];
   return (
-    <div style={{ minHeight:"100vh", background:"#0a0a0a", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontFamily:"'Inter', system-ui, sans-serif", padding:24 }}>
+    <div style={{ minHeight:"100vh", background:"#e9eaec", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontFamily:SIGN, padding:24 }}>
       <div style={{ marginBottom:32, textAlign:"center" }}>
-        <div style={{ fontWeight:800, fontSize:22, letterSpacing:-0.5, color:"#e0e0e0", marginBottom:6 }}>Vegmerkingar</div>
-        <div style={{ color:"#444", fontSize:13 }}>Sláðu inn PIN</div>
+        <div style={{ fontWeight:800, fontSize:22, letterSpacing:-0.5, color:"#16181c", marginBottom:6 }}>Vegmerkingar</div>
+        <div style={{ color:"#a4a9af", fontSize:13 }}>Sláðu inn PIN</div>
       </div>
       <div style={{ display:"flex", gap:16, marginBottom:40, animation: shake ? "shake 0.5s" : "none" }}>{dots}</div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 72px)", gap:12 }}>
         {keys.flat().map((k, i) => (
-          <button key={i} onClick={() => k === "\u232b" ? del() : k ? press(k) : null} style={{ width:72, height:72, borderRadius:16, background: k ? "#1a1a1a" : "transparent", border: k ? "1px solid #2a2a2a" : "none", color: k === "\u232b" ? "#666" : "#e0e0e0", fontSize: k === "\u232b" ? 20 : 26, fontWeight:600, cursor: k ? "pointer" : "default", display:"flex", alignItems:"center", justifyContent:"center" }}>{k}</button>
+          <button key={i} onClick={() => k === "\u232b" ? del() : k ? press(k) : null} style={{ width:72, height:72, borderRadius:6, background: k ? "#eeeff1" : "transparent", border: k ? "1px solid #d0d3d7" : "none", color: k === "\u232b" ? "#7b8087" : "#16181c", fontSize: k === "\u232b" ? 20 : 26, fontWeight:600, cursor: k ? "pointer" : "default", display:"flex", alignItems:"center", justifyContent:"center" }}>{k}</button>
         ))}
       </div>
       <style>{"@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }"}</style>
@@ -111,10 +111,10 @@ function VehicleBadge({ name, active }) {
   const v = VEHICLE_ICONS[name];
   return (
     <div style={{ display:"inline-flex", alignItems:"center", gap:5, cursor:"pointer",
-      background:active?"#1a2a3a":"none", border:`1px solid ${active?"#2a4a6a":"#222"}`,
-      borderRadius:16, padding:"5px 12px", whiteSpace:"nowrap" }}>
+      background:active?"#e7eefb":"none", border:`2px solid ${active?"#a9c4e8":"#d8dade"}`,
+      borderRadius:6, padding:"5px 12px", whiteSpace:"nowrap" }}>
       <span style={{ fontSize:9, opacity:active?1:0.5 }}>{v ? v.dot : "🚗"}</span>
-      <span style={{ fontSize:12, color:active?"#6aacf0":"#666", fontWeight:active?700:400 }}>{name}</span>
+      <span style={{ fontSize:12, color:active?"#1565c0":"#7b8087", fontWeight:active?700:400 }}>{name}</span>
     </div>
   );
 }
@@ -148,13 +148,21 @@ const CHECKLIST_PRESETS = {
 };
 
 // ── Styles ────────────────────────────────────────────────────────────────────
-const inputStyle = { width:"100%", background:"#0d0d0d", border:"1px solid #333", borderRadius:6, color:"#e0e0e0", padding:"8px 10px", fontSize:14, boxSizing:"border-box", outline:"none" };
+const SIGN = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
+const MONO = "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace";
+const INK = "#16181c";
+const PAPER = "#e9eaec";
+const PAINT = "#f2c200";
+const RULE = "#c6c9cd";
+const MUTED = "#6b7076";
+
+const inputStyle = { width:"100%", background:"#ffffff", border:"2px solid #c6c9cd", borderRadius:6, color:"#16181c", padding:"8px 10px", fontSize:14, boxSizing:"border-box", outline:"none" };
 const selectStyle = { ...inputStyle, cursor:"pointer" };
-const labelStyle = { color:"#888", fontSize:12, display:"block", marginBottom:4 };
-const sectionLabel = { color:"#666", fontSize:12, marginBottom:6, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5 };
-const btnPrimary = { background:"#e8f0e8", color:"#111", border:"none", borderRadius:6, padding:"8px 16px", fontWeight:700, fontSize:13, cursor:"pointer" };
-const btnSecondary = { background:"none", color:"#888", border:"1px solid #333", borderRadius:6, padding:"8px 16px", fontSize:13, cursor:"pointer" };
-const btnSuccess = { background:"#1a3a1a", color:"#4a9a4a", border:"1px solid #2a5a2a", borderRadius:6, padding:"8px 16px", fontSize:13, cursor:"pointer" };
+const labelStyle = { color:MUTED, fontSize:11, display:"block", marginBottom:4, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.14em", fontFamily:SIGN };
+const sectionLabel = { color:MUTED, fontSize:11, marginBottom:6, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.16em", fontFamily:SIGN };
+const btnPrimary = { background:INK, color:PAPER, border:"2px solid "+INK, borderRadius:6, padding:"8px 16px", fontWeight:700, fontSize:13, cursor:"pointer", fontFamily:SIGN, letterSpacing:"0.04em", textTransform:"uppercase" };
+const btnSecondary = { background:"transparent", color:MUTED, border:"2px solid "+RULE, borderRadius:6, padding:"8px 16px", fontSize:13, cursor:"pointer", fontFamily:SIGN, letterSpacing:"0.04em", textTransform:"uppercase" };
+const btnSuccess = { background:"#dfeddf", color:"#2e7d32", border:"2px solid #a5c9a7", borderRadius:6, padding:"8px 16px", fontSize:13, cursor:"pointer" };
 
 // ── Demo data ─────────────────────────────────────────────────────────────────
 const initialProjects = [];  // no demo data — real projects only
@@ -185,7 +193,7 @@ function NotesSection({ notes, onUpdate }) {
           <div style={{ display:"flex", gap:8 }}><button onClick={save} style={btnPrimary}>Vista</button><button onClick={cancel} style={btnSecondary}>Hætta við</button></div>
         </div>
       ) : (
-        <div onClick={() => setEditing(true)} style={{ background:"#111", border:"1px solid #2a2a2a", borderRadius:8, padding:"10px 12px", cursor:"text", minHeight:40, color:notes ? "#aaa" : "#3a3a3a", fontSize:13, fontStyle:notes ? "italic" : "normal", lineHeight:1.5 }}>
+        <div onClick={() => setEditing(true)} style={{ background:"#f7f7f8", border:"2px solid #d0d3d7", borderRadius:8, padding:"10px 12px", cursor:"text", minHeight:40, color:notes ? "#4a5057" : "#a4a9af", fontSize:13, fontStyle:notes ? "italic" : "normal", lineHeight:1.5 }}>
           {notes || "Bættu við verklýsingu…"}
         </div>
       )}
@@ -208,16 +216,16 @@ function ChecklistSection({ checklist=[], onUpdate }) {
     <div style={{ marginBottom:14 }}>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:6 }}>
         <div style={sectionLabel}>Tékklisti {checklist.length>0 && `· ${doneCount}/${checklist.length}`}</div>
-        {doneCount>0 && <button onClick={clearDone} style={{ background:"none", border:"none", color:"#555", fontSize:11, cursor:"pointer", padding:0 }}>Hreinsa</button>}
+        {doneCount>0 && <button onClick={clearDone} style={{ background:"none", border:"none", color:"#8b9097", fontSize:11, cursor:"pointer", padding:0 }}>Hreinsa</button>}
       </div>
-      {checklist.length===0 && !showPresets && <div style={{ color:"#444", fontSize:13, marginBottom:8 }}>Ekkert skráð</div>}
+      {checklist.length===0 && !showPresets && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:8 }}>Ekkert skráð</div>}
       {checklist.map((item) => (
-        <div key={item.id} style={{ display:"flex", alignItems:"center", gap:10, background:item.done?"#0f1a0f":"#111", border:`1px solid ${item.done?"#1e3a1e":"#222"}`, borderRadius:7, padding:"8px 10px", marginBottom:6 }}>
-          <div onClick={() => toggle(item.id)} style={{ width:18, height:18, borderRadius:4, flexShrink:0, cursor:"pointer", border:`2px solid ${item.done?"#4a9a4a":"#444"}`, background:item.done?"#1a4a1a":"transparent", display:"flex", alignItems:"center", justifyContent:"center" }}>
-            {item.done && <span style={{ color:"#4a9a4a", fontSize:12, lineHeight:1 }}>✓</span>}
+        <div key={item.id} style={{ display:"flex", alignItems:"center", gap:10, background:item.done?"#eaf3ea":"#f7f7f8", border:`2px solid ${item.done?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"8px 10px", marginBottom:6 }}>
+          <div onClick={() => toggle(item.id)} style={{ width:18, height:18, borderRadius:4, flexShrink:0, cursor:"pointer", border:`2px solid ${item.done?"#2e7d32":"#b8bcc1"}`, background:item.done?"#2e7d32":"transparent", display:"flex", alignItems:"center", justifyContent:"center" }}>
+            {item.done && <span style={{ color:"#2e7d32", fontSize:12, lineHeight:1 }}>✓</span>}
           </div>
-          <span style={{ flex:1, fontSize:13, color:item.done?"#4a7a4a":"#ccc", textDecoration:item.done?"line-through":"none" }}>{item.label}</span>
-          <button onClick={() => remove(item.id)} style={{ background:"none", border:"none", color:"#3a3a3a", cursor:"pointer", fontSize:15, padding:"0 2px" }}>×</button>
+          <span style={{ flex:1, fontSize:13, color:item.done?"#3d6b40":"#2c3036", textDecoration:item.done?"line-through":"none" }}>{item.label}</span>
+          <button onClick={() => remove(item.id)} style={{ background:"none", border:"none", color:"#a4a9af", cursor:"pointer", fontSize:15, padding:"0 2px" }}>×</button>
         </div>
       ))}
       <div style={{ display:"flex", gap:6, marginBottom:8 }}>
@@ -225,16 +233,16 @@ function ChecklistSection({ checklist=[], onUpdate }) {
         <button onClick={addCustom} style={{ ...btnPrimary, padding:"6px 12px", fontSize:13 }}>+</button>
       </div>
       {showPresets ? (
-        <div style={{ background:"#111", border:"1px solid #2a2a2a", borderRadius:8, padding:12, marginTop:4 }}>
+        <div style={{ background:"#f7f7f8", border:"2px solid #d0d3d7", borderRadius:8, padding:12, marginTop:4 }}>
           <div style={{ display:"flex", gap:6, marginBottom:10, flexWrap:"wrap" }}>
             {Object.keys(CHECKLIST_PRESETS).map((cat) => (
-              <button key={cat} onClick={() => setActiveCategory(cat)} style={{ background:activeCategory===cat?"#e8f0e8":"none", color:activeCategory===cat?"#111":"#666", border:activeCategory===cat?"none":"1px solid #333", borderRadius:12, padding:"4px 12px", fontSize:12, cursor:"pointer", fontWeight:activeCategory===cat?700:400 }}>{cat}</button>
+              <button key={cat} onClick={() => setActiveCategory(cat)} style={{ background:activeCategory===cat?"#f2c200":"none", color:activeCategory===cat?"#16181c":"#7b8087", border:activeCategory===cat?"none":"1px solid #c6c9cd", borderRadius:8, padding:"4px 12px", fontSize:12, cursor:"pointer", fontWeight:activeCategory===cat?700:400 }}>{cat}</button>
             ))}
           </div>
           <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
             {CHECKLIST_PRESETS[activeCategory].map((label) => {
               const already = checklist.some((i) => i.label===label);
-              return <button key={label} onClick={() => addPreset(label)} style={{ background:already?"#1a2a1a":"#1a1a1a", color:already?"#4a7a4a":"#bbb", border:`1px solid ${already?"#2a4a2a":"#333"}`, borderRadius:6, padding:"5px 10px", fontSize:12, cursor:already?"default":"pointer" }}>{already?"✓ ":""}{label}</button>;
+              return <button key={label} onClick={() => addPreset(label)} style={{ background:already?"#eaf3ea":"#eeeff1", color:already?"#3d6b40":"#3a3f45", border:`2px solid ${already?"#b9d6ba":"#c6c9cd"}`, borderRadius:6, padding:"5px 10px", fontSize:12, cursor:already?"default":"pointer" }}>{already?"✓ ":""}{label}</button>;
             })}
           </div>
           <button onClick={() => setShowPresets(false)} style={{ ...btnSecondary, fontSize:11, padding:"4px 10px", marginTop:10 }}>Loka</button>
@@ -272,34 +280,34 @@ function ContactSection({ contacts=[], onUpdate }) {
   return (
     <div style={{ marginBottom:14 }}>
       <div style={sectionLabel}>Tengiliðir</div>
-      {contacts.length===0 && !showForm && <div style={{ color:"#444", fontSize:13, marginBottom:8 }}>Engir tengiliðir</div>}
+      {contacts.length===0 && !showForm && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:8 }}>Engir tengiliðir</div>}
       {contacts.map((c) => {
         const k = kindOf(c);
         const meta = CONTACT_KINDS.find((x) => x.v === k) || CONTACT_KINDS[0];
         const isBilling = k === "billing" || k === "both";
         return (
-          <div key={c.id} style={{ background:isBilling?"#161a10":"#0f1a0f", border:`1px solid ${isBilling?"#3a3a1e":"#1e3a1e"}`, borderRadius:8, padding:"10px 12px", marginBottom:8, display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:10 }}>
+          <div key={c.id} style={{ background:isBilling?"#fdf9e8":"#eaf3ea", border:`2px solid ${isBilling?"#e0d08a":"#b9d6ba"}`, borderRadius:8, padding:"10px 12px", marginBottom:8, display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:10 }}>
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ display:"flex", alignItems:"baseline", gap:6, flexWrap:"wrap" }}>
                 <span style={{ fontSize:11 }}>{meta.dot}</span>
-                {c.name && <span style={{ color:"#d0e8d0", fontSize:14, fontWeight:600 }}>{c.name}</span>}
-                <span style={{ color:isBilling?"#c0a040":"#4a7a4a", fontSize:11 }}>{meta.label}</span>
-                {c.role && <span style={{ color:"#555", fontSize:11 }}>· {c.role}</span>}
+                {c.name && <span style={{ color:"#16181c", fontSize:14, fontWeight:600 }}>{c.name}</span>}
+                <span style={{ color:isBilling?"#8a6d00":"#3d6b40", fontSize:11 }}>{meta.label}</span>
+                {c.role && <span style={{ color:"#8b9097", fontSize:11 }}>· {c.role}</span>}
               </div>
-              {c.phone && <a href={telHref(c.phone)} style={{ display:"inline-flex", alignItems:"center", gap:5, color:"#4a9a4a", fontSize:15, fontWeight:700, textDecoration:"none", marginTop:3, letterSpacing:0.3 }}><span style={{ fontSize:13, opacity:0.7 }}>📞</span>{c.phone}</a>}
-              {c.email && <a href={"mailto:"+c.email} style={{ display:"block", color:"#7ab8f5", fontSize:13, textDecoration:"none", marginTop:2, wordBreak:"break-all" }}>✉ {c.email}</a>}
-              {c.kennitala && <div style={{ color:"#c0a040", fontSize:12, marginTop:2, letterSpacing:0.3 }}>kt. {c.kennitala}</div>}
+              {c.phone && <a href={telHref(c.phone)} style={{ display:"inline-flex", alignItems:"center", gap:5, color:"#2e7d32", fontSize:15, fontWeight:700, textDecoration:"none", marginTop:3, letterSpacing:0.3 }}><span style={{ fontSize:13, opacity:0.7 }}>📞</span>{c.phone}</a>}
+              {c.email && <a href={"mailto:"+c.email} style={{ display:"block", color:"#1565c0", fontSize:13, textDecoration:"none", marginTop:2, wordBreak:"break-all" }}>✉ {c.email}</a>}
+              {c.kennitala && <div style={{ color:"#8a6d00", fontSize:12, marginTop:2, letterSpacing:0.3 }}>kt. {c.kennitala}</div>}
             </div>
-            <button onClick={() => remove(c.id)} style={{ background:"none", border:"none", color:"#444", cursor:"pointer", fontSize:16, padding:"0 4px", flexShrink:0 }}>×</button>
+            <button onClick={() => remove(c.id)} style={{ background:"none", border:"none", color:"#a4a9af", cursor:"pointer", fontSize:16, padding:"0 4px", flexShrink:0 }}>×</button>
           </div>
         );
       })}
       {showForm ? (
-        <div style={{ background:"#1a1a1a", border:"1px solid #333", borderRadius:8, padding:12, marginTop:6 }}>
+        <div style={{ background:"#eeeff1", border:"2px solid #c6c9cd", borderRadius:8, padding:12, marginTop:6 }}>
           <div style={{ marginBottom:10 }}><label style={labelStyle}>Tegund tengiliðs</label>
             <div style={{ display:"flex", gap:6 }}>
               {CONTACT_KINDS.map((o) => (
-                <button key={o.v} onClick={() => setKind(o.v)} style={{ flex:1, background:kind===o.v?"#e8f0e8":"#111", color:kind===o.v?"#111":"#666", border:`1px solid ${kind===o.v?"#e8f0e8":"#333"}`, borderRadius:8, padding:"7px 4px", fontSize:12, fontWeight:kind===o.v?700:400, cursor:"pointer" }}>{o.label}</button>
+                <button key={o.v} onClick={() => setKind(o.v)} style={{ flex:1, background:kind===o.v?"#f2c200":"#f7f7f8", color:kind===o.v?"#16181c":"#7b8087", border:`2px solid ${kind===o.v?"#f2c200":"#c6c9cd"}`, borderRadius:8, padding:"7px 4px", fontSize:12, fontWeight:kind===o.v?700:400, cursor:"pointer" }}>{o.label}</button>
               ))}
             </div>
           </div>
@@ -350,37 +358,37 @@ function TriangleMode({ onDone, onCancel, label="Þríhyrningar" }) {
   };
   const wasRestored = stops.length > 0 || count > 0;
   return (
-    <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.92)", zIndex:200, display:"flex", flexDirection:"column", padding:"20px 16px 32px", fontFamily:"'Inter', system-ui, sans-serif" }}>
+    <div style={{ position:"fixed", inset:0, background:"rgba(233,234,236,0.97)", zIndex:200, display:"flex", flexDirection:"column", padding:"20px 16px 32px", fontFamily:SIGN }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
         <div style={{ display:"flex", alignItems:"baseline", gap:10 }}>
-          <div style={{ fontWeight:700, color:"#e0e0e0", fontSize:16 }}>{label}</div>
-          <div style={{ color:"#4a9a4a", fontSize:18, fontWeight:700 }}>{clockStr}</div>
+          <div style={{ fontWeight:700, color:"#16181c", fontSize:16 }}>{label}</div>
+          <div style={{ color:"#2e7d32", fontSize:18, fontWeight:700 }}>{clockStr}</div>
         </div>
-        <button onClick={() => { localStorage.removeItem(storageKey); onCancel(); }} style={{ background:"none", border:"1px solid #444", borderRadius:8, color:"#888", fontSize:13, padding:"6px 14px", cursor:"pointer" }}>Hætta við</button>
+        <button onClick={() => { localStorage.removeItem(storageKey); onCancel(); }} style={{ background:"none", border:"2px solid #b8bcc1", borderRadius:8, color:"#6b7076", fontSize:13, padding:"6px 14px", cursor:"pointer" }}>Hætta við</button>
       </div>
-      {wasRestored && <div style={{ background:"#1a2a1a", border:"1px solid #2a4a2a", borderRadius:6, padding:"6px 10px", marginBottom:10, color:"#4a9a4a", fontSize:12 }}>↩ Lota endurheimt</div>}
+      {wasRestored && <div style={{ background:"#eaf3ea", border:"2px solid #b9d6ba", borderRadius:6, padding:"6px 10px", marginBottom:10, color:"#2e7d32", fontSize:12 }}>↩ Lota endurheimt</div>}
       {stops.length > 0 && (
         <div style={{ marginBottom:12 }}>
-          <div style={{ color:"#555", fontSize:12, marginBottom:6 }}>{stops.length} stopp · {total} samtals</div>
+          <div style={{ color:"#8b9097", fontSize:12, marginBottom:6 }}>{stops.length} stopp · {total} samtals</div>
           <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-            {stops.slice(-6).map((s) => <span key={s.stop} style={{ background:"#111", border:"1px solid #2a2a2a", borderRadius:6, color:"#888", fontSize:12, padding:"3px 8px" }}>{s.time && <span style={{ color:"#4a6a4a" }}>{s.time} · </span>}Stopp {s.stop}: {s.count}</span>)}
-            {stops.length > 6 && <span style={{ color:"#444", fontSize:12, padding:"3px 4px" }}>← {stops.length - 6} fleiri</span>}
+            {stops.slice(-6).map((s) => <span key={s.stop} style={{ background:"#f7f7f8", border:"2px solid #d0d3d7", borderRadius:6, color:"#6b7076", fontSize:12, padding:"3px 8px" }}>{s.time && <span style={{ color:"#55705a" }}>{s.time} · </span>}Stopp {s.stop}: {s.count}</span>)}
+            {stops.length > 6 && <span style={{ color:"#a4a9af", fontSize:12, padding:"3px 4px" }}>← {stops.length - 6} fleiri</span>}
           </div>
         </div>
       )}
       <div style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"center" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16 }}>
-          <button onClick={() => adjust(-1)} style={{ width:64, height:64, borderRadius:"50%", background:count>0?"#2a2a2a":"#111", border:"2px solid #333", color:"#e0e0e0", fontSize:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>−</button>
-          <div style={{ textAlign:"center", minWidth:48 }}><div style={{ fontSize:72, fontWeight:800, color:"#e0e0e0", lineHeight:1 }}>{count}</div></div>
-          <button onClick={() => adjust(1)} style={{ width:64, height:64, borderRadius:"50%", background:count<10?"#2a3a2a":"#111", border:"2px solid #333", color:count<10?"#4a9a4a":"#444", fontSize:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>+</button>
+          <button onClick={() => adjust(-1)} style={{ width:64, height:64, borderRadius:8, background:count>0?"#e4e6e9":"#f7f7f8", border:"2px solid #c6c9cd", color:"#16181c", fontSize:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>−</button>
+          <div style={{ textAlign:"center", minWidth:48 }}><div style={{ fontSize:72, fontWeight:600, color:INK, lineHeight:1, fontFamily:MONO, letterSpacing:"-0.02em" }}>{count}</div></div>
+          <button onClick={() => adjust(1)} style={{ width:64, height:64, borderRadius:8, background:count<10?"#cfe3d0":"#f7f7f8", border:"2px solid #c6c9cd", color:count<10?"#2e7d32":"#a4a9af", fontSize:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>+</button>
           <div style={{ display:"flex", flexWrap:"wrap", gap:4, flex:1, justifyContent:"center" }}>
-            {[1,2,3,4,5,6,7,8,9,10].map((n) => <button key={n} onClick={() => setCountVal(n)} style={{ width:40, height:40, borderRadius:8, background:count===n?"#e8f0e8":"#1a1a1a", color:count===n?"#111":"#666", border:`1px solid ${count===n?"#e8f0e8":"#2a2a2a"}`, fontSize:15, fontWeight:count===n?700:400, cursor:"pointer" }}>{n}</button>)}
+            {[1,2,3,4,5,6,7,8,9,10].map((n) => <button key={n} onClick={() => setCountVal(n)} style={{ width:40, height:40, borderRadius:8, background:count===n?"#f2c200":"#eeeff1", color:count===n?"#16181c":"#7b8087", border:`2px solid ${count===n?"#f2c200":"#d0d3d7"}`, fontSize:15, fontWeight:count===n?700:400, cursor:"pointer" }}>{n}</button>)}
           </div>
         </div>
       </div>
       <div style={{ display:"flex", gap:8 }}>
-        <button onClick={logStop} disabled={count===0} style={{ flex:1, background:count>0?"#1a2a3a":"#111", color:count>0?"#6aacf0":"#444", border:`1px solid ${count>0?"#2a4a6a":"#222"}`, borderRadius:6, padding:"10px", fontSize:13, fontWeight:700, cursor:count>0?"pointer":"default" }}>Skrá stopp →</button>
-        <button onClick={finish} disabled={stops.length===0 && count===0} style={{ flex:1, background:stops.length>0||count>0?"#e8f0e8":"#111", color:stops.length>0||count>0?"#111":"#444", border:"none", borderRadius:6, padding:"10px", fontSize:13, fontWeight:700, cursor:stops.length>0||count>0?"pointer":"default" }}>Lokið · {total + count}</button>
+        <button onClick={logStop} disabled={count===0} style={{ flex:1, background:count>0?"#e7eefb":"#f7f7f8", color:count>0?"#1565c0":"#a4a9af", border:`2px solid ${count>0?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"10px", fontSize:13, fontWeight:700, cursor:count>0?"pointer":"default" }}>Skrá stopp →</button>
+        <button onClick={finish} disabled={stops.length===0 && count===0} style={{ flex:1, background:stops.length>0||count>0?"#f2c200":"#f7f7f8", color:stops.length>0||count>0?"#16181c":"#a4a9af", border:"none", borderRadius:6, padding:"10px", fontSize:13, fontWeight:700, cursor:stops.length>0||count>0?"pointer":"default" }}>Lokið · {total + count}</button>
       </div>
     </div>
   );
@@ -438,7 +446,7 @@ function WorkItemForm({ onAdd, onCancel }) {
   };
   if (isTriangle) return <TriangleMode onDone={onAdd} onCancel={onCancel} label={type} />;
   return (
-    <div style={{ background:"#1a1a1a", border:"1px solid #333", borderRadius:8, padding:16, marginTop:8 }}>
+    <div style={{ background:"#eeeff1", border:"2px solid #c6c9cd", borderRadius:8, padding:16, marginTop:8 }}>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Verktegund</label>
         <select value={type} onChange={(e) => { setType(e.target.value); setMeters(""); setQuantity(""); }} style={selectStyle}>{allTypes.map((t) => <option key={t}>{t}</option>)}</select>
       </div>
@@ -456,7 +464,7 @@ function WorkItemForm({ onAdd, onCancel }) {
           <div style={{ marginBottom:10 }}><label style={labelStyle}>Tegund</label>
             <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
               {THERMO_KINDS.map((k) => (
-                <button key={k} onClick={() => { setThermoKind(k); setThermoAmount(""); }} style={{ flex:"1 1 auto", background:thermoKind===k?"#e8f0e8":"#111", color:thermoKind===k?"#111":"#666", border:`1px solid ${thermoKind===k?"#e8f0e8":"#333"}`, borderRadius:8, padding:"8px 10px", fontSize:13, fontWeight:thermoKind===k?700:400, cursor:"pointer" }}>{k}</button>
+                <button key={k} onClick={() => { setThermoKind(k); setThermoAmount(""); }} style={{ flex:"1 1 auto", background:thermoKind===k?"#f2c200":"#f7f7f8", color:thermoKind===k?"#16181c":"#7b8087", border:`2px solid ${thermoKind===k?"#f2c200":"#c6c9cd"}`, borderRadius:8, padding:"8px 10px", fontSize:13, fontWeight:thermoKind===k?700:400, cursor:"pointer" }}>{k}</button>
               ))}
             </div>
           </div>
@@ -503,16 +511,16 @@ function DrawingsSection({ drawings, onUpdate }) {
   return (
     <div style={{ marginBottom:14 }}>
       <div style={sectionLabel}>Teikningar</div>
-      {drawings.length===0 && !showForm && <div style={{ color:"#444", fontSize:13, marginBottom:8 }}>Engar teikningar</div>}
+      {drawings.length===0 && !showForm && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:8 }}>Engar teikningar</div>}
       {drawings.map((d) => (
-        <div key={d.id} style={{ display:"flex", alignItems:"center", gap:8, background:"#1a1a1a", borderRadius:6, padding:"7px 10px", marginBottom:6 }}>
-          <span style={{ color:"#666", fontSize:13 }}>[+]</span>
-          {d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" style={{ color:"#7ab8f5", fontSize:13, flex:1, textDecoration:"none", wordBreak:"break-all" }}>{d.label}</a> : <span style={{ color:"#ccc", fontSize:13, flex:1 }}>{d.label}</span>}
-          <button onClick={() => removeDrawing(d.id)} style={{ background:"none", border:"none", color:"#555", cursor:"pointer", fontSize:16, padding:"0 4px" }}>×</button>
+        <div key={d.id} style={{ display:"flex", alignItems:"center", gap:8, background:"#eeeff1", borderRadius:6, padding:"7px 10px", marginBottom:6 }}>
+          <span style={{ color:"#7b8087", fontSize:13 }}>[+]</span>
+          {d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" style={{ color:"#1565c0", fontSize:13, flex:1, textDecoration:"none", wordBreak:"break-all" }}>{d.label}</a> : <span style={{ color:"#2c3036", fontSize:13, flex:1 }}>{d.label}</span>}
+          <button onClick={() => removeDrawing(d.id)} style={{ background:"none", border:"none", color:"#8b9097", cursor:"pointer", fontSize:16, padding:"0 4px" }}>×</button>
         </div>
       ))}
       {showForm ? (
-        <div style={{ background:"#1a1a1a", border:"1px solid #333", borderRadius:8, padding:12, marginTop:6 }}>
+        <div style={{ background:"#eeeff1", border:"2px solid #c6c9cd", borderRadius:8, padding:12, marginTop:6 }}>
           <div style={{ marginBottom:8 }}><label style={labelStyle}>Heiti (valkvæmt)</label><input type="text" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="t.d. Yfirlitsmynd" style={inputStyle} /></div>
           <div style={{ marginBottom:10 }}><label style={labelStyle}>Hlekkur</label><input type="url" value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="https://drive.google.com/..." style={inputStyle} /></div>
           <div style={{ display:"flex", gap:8 }}><button onClick={addDrawing} style={btnPrimary}>Bæta við</button><button onClick={() => setShowForm(false)} style={btnSecondary}>Hætta við</button></div>
@@ -545,15 +553,15 @@ function CommentsSection({ project }) {
   return (
     <div style={{ marginBottom:14 }}>
       <div style={sectionLabel}>Athugasemdir</div>
-      {loading && <div style={{ color:"#444", fontSize:13, marginBottom:8 }}>Hleður…</div>}
-      {!loading && comments.length === 0 && <div style={{ color:"#444", fontSize:13, marginBottom:8 }}>Engar athugasemdir</div>}
+      {loading && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:8 }}>Hleður…</div>}
+      {!loading && comments.length === 0 && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:8 }}>Engar athugasemdir</div>}
       {comments.map((c, i) => (
-        <div key={i} style={{ background:"#111", border:"1px solid #222", borderRadius:8, padding:"10px 12px", marginBottom:8 }}>
+        <div key={i} style={{ background:"#f7f7f8", border:"2px solid #d8dade", borderRadius:8, padding:"10px 12px", marginBottom:8 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:4 }}>
-            <span style={{ color:"#6aacf0", fontSize:13, fontWeight:600 }}>{c.name}</span>
-            <span style={{ color:"#444", fontSize:11 }}>{c.timestamp}</span>
+            <span style={{ color:"#1565c0", fontSize:13, fontWeight:600 }}>{c.name}</span>
+            <span style={{ color:"#a4a9af", fontSize:11 }}>{c.timestamp}</span>
           </div>
-          <div style={{ color:"#ccc", fontSize:13, lineHeight:1.5 }}>{c.message}</div>
+          <div style={{ color:"#2c3036", fontSize:13, lineHeight:1.5 }}>{c.message}</div>
         </div>
       ))}
       <div style={{ marginTop:8 }}>
@@ -608,20 +616,20 @@ function LocationLog({ location, project, onUpdate, onDelete, hideName }) {
   const saveAddress = () => { onUpdate({ ...location, address: addressDraft }); setEditingAddress(false); };
 
   return (
-    <div style={{ background:hideName?"none":"#111", border:hideName?"none":"1px solid #2a2a2a", borderRadius:8, padding:hideName?0:14, marginBottom:10 }}>
+    <div style={{ background:hideName?"none":"#f7f7f8", border:hideName?"none":"1px solid #d0d3d7", borderRadius:8, padding:hideName?0:14, marginBottom:10 }}>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:6 }}>
         <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-          {!hideName && <span style={{ fontWeight:600, color:"#e0e0e0", fontSize:15 }}>{location.name}</span>}
-          {hideName && <span style={{ color:"#666", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5 }}>Skráning</span>}
+          {!hideName && <span style={{ fontWeight:600, color:"#16181c", fontSize:15 }}>{location.name}</span>}
+          {hideName && <span style={{ color:"#7b8087", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5 }}>Skráning</span>}
           <SyncBadge status={syncStatus} />
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:6 }}>
           {location.address ? (
-            <button onClick={() => openMaps(location.address)} style={{ background:"#1a2a1a", border:"1px solid #2a4a2a", borderRadius:6, color:"#4a9a4a", fontSize:12, padding:"4px 10px", cursor:"pointer", flexShrink:0 }}>📍 Rata</button>
+            <button onClick={() => openMaps(location.address)} style={{ background:"#eaf3ea", border:"2px solid #b9d6ba", borderRadius:6, color:"#2e7d32", fontSize:12, padding:"4px 10px", cursor:"pointer", flexShrink:0 }}>📍 Rata</button>
           ) : (
-            <button onClick={() => setEditingAddress(true)} style={{ background:"none", border:"1px solid #2a2a2a", borderRadius:6, color:"#555", fontSize:11, padding:"3px 8px", cursor:"pointer", flexShrink:0 }}>+ Heimilisfang</button>
+            <button onClick={() => setEditingAddress(true)} style={{ background:"none", border:"2px solid #d0d3d7", borderRadius:6, color:"#8b9097", fontSize:11, padding:"3px 8px", cursor:"pointer", flexShrink:0 }}>+ Heimilisfang</button>
           )}
-          {onDelete && <button onClick={() => { if(window.confirm(`Eyða "${location.name}"?`)) onDelete(location.id); }} style={{ background:"none", border:"none", color:"#5a2a2a", cursor:"pointer", fontSize:16, padding:"0 4px" }}>🗑</button>}
+          {onDelete && <button onClick={() => { if(window.confirm(`Eyða "${location.name}"?`)) onDelete(location.id); }} style={{ background:"none", border:"none", color:"#b3261e", cursor:"pointer", fontSize:16, padding:"0 4px" }}>🗑</button>}
         </div>
       </div>
       {editingAddress && (
@@ -630,32 +638,32 @@ function LocationLog({ location, project, onUpdate, onDelete, hideName }) {
           <div style={{ display:"flex", gap:6 }}>
             <button onClick={saveAddress} style={{ ...btnPrimary, fontSize:12, padding:"5px 12px" }}>Vista</button>
             <button onClick={() => setEditingAddress(false)} style={{ ...btnSecondary, fontSize:12, padding:"5px 12px" }}>Hætta við</button>
-            {location.address && <button onClick={() => { setAddressDraft(""); onUpdate({ ...location, address:"" }); setEditingAddress(false); }} style={{ ...btnSecondary, fontSize:12, padding:"5px 12px", color:"#7a3a3a" }}>Eyða</button>}
+            {location.address && <button onClick={() => { setAddressDraft(""); onUpdate({ ...location, address:"" }); setEditingAddress(false); }} style={{ ...btnSecondary, fontSize:12, padding:"5px 12px", color:"#b3261e" }}>Eyða</button>}
           </div>
         </div>
       )}
-      {location.address && !editingAddress && <div onClick={() => { setAddressDraft(location.address); setEditingAddress(true); }} style={{ color:"#555", fontSize:11, marginBottom:8, cursor:"pointer" }}>{location.address}</div>}
+      {location.address && !editingAddress && <div onClick={() => { setAddressDraft(location.address); setEditingAddress(true); }} style={{ color:"#8b9097", fontSize:11, marginBottom:8, cursor:"pointer" }}>{location.address}</div>}
 
-      {location.workItems.length === 0 && <div style={{ color:"#444", fontSize:13, marginBottom:8 }}>Ekkert skráð enn</div>}
+      {location.workItems.length === 0 && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:8 }}>Ekkert skráð enn</div>}
       {location.workItems.length > 0 && (
         <div style={{ marginBottom:8 }}>
-          <div onClick={() => setShowItems(!showItems)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"#1a1a1a", borderRadius:6, padding:"7px 10px", cursor:"pointer", marginBottom: showItems ? 6 : 0 }}>
-            <span style={{ color:"#888", fontSize:13 }}>
+          <div onClick={() => setShowItems(!showItems)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"#eeeff1", borderRadius:6, padding:"7px 10px", cursor:"pointer", marginBottom: showItems ? 6 : 0 }}>
+            <span style={{ color:"#6b7076", fontSize:13 }}>
               {location.workItems.length} skráning{location.workItems.length !== 1 ? "ar" : ""}
-              {location.workItems[location.workItems.length-1]?.timestamp && <span style={{ color:"#4a6a4a", fontSize:11, marginLeft:8 }}>⏱ {timeAgo(location.workItems[location.workItems.length-1].timestamp)}</span>}
+              {location.workItems[location.workItems.length-1]?.timestamp && <span style={{ color:"#55705a", fontSize:11, marginLeft:8 }}>⏱ {timeAgo(location.workItems[location.workItems.length-1].timestamp)}</span>}
             </span>
-            <span style={{ color:"#555", fontSize:12 }}>{showItems ? "∧" : "∨"}</span>
+            <span style={{ color:"#8b9097", fontSize:12 }}>{showItems ? "∧" : "∨"}</span>
           </div>
           {showItems && location.workItems.map((item, idx) => {
             const isLast = idx === location.workItems.length - 1;
             const ago = isLast && item.timestamp ? timeAgo(item.timestamp) : null;
             return (
-              <div key={item.id} style={{ background:"#1a1a1a", borderRadius:6, padding:"6px 10px", marginBottom:4 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:13, color:"#ccc" }}>
+              <div key={item.id} style={{ background:"#eeeff1", borderRadius:6, padding:"6px 10px", marginBottom:4 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:13, color:"#2c3036" }}>
                   <span>{item.label}</span>
-                  <button onClick={() => removeItem(item.id)} style={{ background:"none", border:"none", color:"#555", cursor:"pointer", fontSize:16, lineHeight:1, padding:"0 4px" }}>×</button>
+                  <button onClick={() => removeItem(item.id)} style={{ background:"none", border:"none", color:"#8b9097", cursor:"pointer", fontSize:16, lineHeight:1, padding:"0 4px" }}>×</button>
                 </div>
-                {ago && <div style={{ color:"#4a6a4a", fontSize:11, marginTop:2 }}>⏱ {ago}</div>}
+                {ago && <div style={{ color:"#55705a", fontSize:11, marginTop:2 }}>⏱ {ago}</div>}
               </div>
             );
           })}
@@ -699,19 +707,19 @@ function SettingsPanel({ onClose }) {
   const removeCar = (c) => saveCars(cars.filter((x) => x !== c));
   const tabs = [{ id:"towns", label:"Bæir" }, { id:"worktypes", label:"Verktegundir" }, { id:"cars", label:"Bílar" }];
   return (
-    <div style={{ background:"#161616", border:"1px solid #2a2a2a", borderRadius:10, marginBottom:16, overflow:"hidden" }}>
-      <div style={{ padding:"14px 16px", borderBottom:"1px solid #1a1a1a", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+    <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
         <div style={{ fontWeight:700, fontSize:15 }}>⚙️ Stillingar</div>
-        <button onClick={onClose} style={{ background:"none", border:"none", color:"#555", fontSize:18, cursor:"pointer" }}>×</button>
+        <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
       </div>
-      <div style={{ display:"flex", gap:6, padding:"10px 16px", borderBottom:"1px solid #1a1a1a" }}>
-        {tabs.map((t) => <button key={t.id} onClick={() => { setTab(t.id); setNewItem(""); }} style={{ background:tab===t.id?"#e8f0e8":"none", color:tab===t.id?"#111":"#666", border:tab===t.id?"none":"1px solid #222", borderRadius:16, padding:"5px 14px", fontSize:12, cursor:"pointer", fontWeight:tab===t.id?700:400 }}>{t.label}</button>)}
+      <div style={{ display:"flex", gap:6, padding:"10px 16px", borderBottom:"1px solid #dcdee1" }}>
+        {tabs.map((t) => <button key={t.id} onClick={() => { setTab(t.id); setNewItem(""); }} style={{ background:tab===t.id?"#f2c200":"none", color:tab===t.id?"#16181c":"#7b8087", border:tab===t.id?"none":"1px solid #d8dade", borderRadius:6, padding:"5px 14px", fontSize:12, cursor:"pointer", fontWeight:tab===t.id?700:400 }}>{t.label}</button>)}
       </div>
       <div style={{ padding:"14px 16px" }}>
         {tab === "towns" && (
           <div>
             <div style={{ marginBottom:10 }}><label style={labelStyle}>Svæði</label><select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value)} style={selectStyle}>{regions.map((r) => <option key={r}>{r}</option>)}</select></div>
-            {selectedRegion && (subRegions[selectedRegion]||[]).map((town) => <div key={town} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#111", borderRadius:6, padding:"8px 12px", marginBottom:6, fontSize:13, color:"#ccc" }}>{town}<button onClick={() => removeTown(selectedRegion, town)} style={{ background:"none", border:"none", color:"#555", cursor:"pointer", fontSize:15 }}>×</button></div>)}
+            {selectedRegion && (subRegions[selectedRegion]||[]).map((town) => <div key={town} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#f7f7f8", borderRadius:6, padding:"8px 12px", marginBottom:6, fontSize:13, color:"#2c3036" }}>{town}<button onClick={() => removeTown(selectedRegion, town)} style={{ background:"none", border:"none", color:"#8b9097", cursor:"pointer", fontSize:15 }}>×</button></div>)}
             <div style={{ display:"flex", gap:6, marginTop:8 }}><input type="text" value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key==="Enter" && addTown()} placeholder="Nýr bær…" style={{ ...inputStyle, flex:1, fontSize:13 }} /><button onClick={addTown} style={{ ...btnPrimary, padding:"8px 12px" }}>+</button></div>
           </div>
         )}
@@ -720,17 +728,17 @@ function SettingsPanel({ onClose }) {
             {workTypes.map((wt) => {
               const u = unitOf(wt);
               return (
-                <div key={wt} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#111", borderRadius:6, padding:"8px 12px", marginBottom:6, fontSize:13, color:"#ccc" }}>
-                  <span>{wt} <span style={{ color:"#555", fontSize:11 }}>{u==="meters" ? "· metrar" : u==="pieces" ? "· fjöldi" : "· sérform"}</span></span>
-                  <button onClick={() => removeWorkType(wt)} style={{ background:"none", border:"none", color:"#555", cursor:"pointer", fontSize:15 }}>×</button>
+                <div key={wt} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#f7f7f8", borderRadius:6, padding:"8px 12px", marginBottom:6, fontSize:13, color:"#2c3036" }}>
+                  <span>{wt} <span style={{ color:"#8b9097", fontSize:11 }}>{u==="meters" ? "· metrar" : u==="pieces" ? "· fjöldi" : "· sérform"}</span></span>
+                  <button onClick={() => removeWorkType(wt)} style={{ background:"none", border:"none", color:"#8b9097", cursor:"pointer", fontSize:15 }}>×</button>
                 </div>
               );
             })}
-            <div style={{ marginTop:12, paddingTop:12, borderTop:"1px solid #222" }}>
+            <div style={{ marginTop:12, paddingTop:12, borderTop:"1px solid #d8dade" }}>
               <label style={labelStyle}>Ný verktegund — hvernig er hún mæld?</label>
               <div style={{ display:"flex", gap:6, marginBottom:8 }}>
                 {[{v:"meters",l:"Metrar"},{v:"pieces",l:"Fjöldi"}].map((o) => (
-                  <button key={o.v} onClick={() => setNewUnit(o.v)} style={{ flex:1, background:newUnit===o.v?"#e8f0e8":"#111", color:newUnit===o.v?"#111":"#666", border:`1px solid ${newUnit===o.v?"#e8f0e8":"#333"}`, borderRadius:8, padding:"8px", fontSize:13, fontWeight:newUnit===o.v?700:400, cursor:"pointer" }}>{o.l}</button>
+                  <button key={o.v} onClick={() => setNewUnit(o.v)} style={{ flex:1, background:newUnit===o.v?"#f2c200":"#f7f7f8", color:newUnit===o.v?"#16181c":"#7b8087", border:`2px solid ${newUnit===o.v?"#f2c200":"#c6c9cd"}`, borderRadius:8, padding:"8px", fontSize:13, fontWeight:newUnit===o.v?700:400, cursor:"pointer" }}>{o.l}</button>
                 ))}
               </div>
               <div style={{ display:"flex", gap:6 }}>
@@ -742,7 +750,7 @@ function SettingsPanel({ onClose }) {
         )}
         {tab === "cars" && (
           <div>
-            {cars.map((c) => <div key={c} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#111", borderRadius:6, padding:"8px 12px", marginBottom:6, fontSize:13, color:"#ccc" }}>{c}<button onClick={() => removeCar(c)} style={{ background:"none", border:"none", color:"#555", cursor:"pointer", fontSize:15 }}>×</button></div>)}
+            {cars.map((c) => <div key={c} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#f7f7f8", borderRadius:6, padding:"8px 12px", marginBottom:6, fontSize:13, color:"#2c3036" }}>{c}<button onClick={() => removeCar(c)} style={{ background:"none", border:"none", color:"#8b9097", cursor:"pointer", fontSize:15 }}>×</button></div>)}
             <div style={{ display:"flex", gap:6, marginTop:8 }}><input type="text" value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key==="Enter" && addCar()} placeholder="Nýr bíll eða nafn…" style={{ ...inputStyle, flex:1, fontSize:13 }} /><button onClick={addCar} style={{ ...btnPrimary, padding:"8px 12px" }}>+</button></div>
           </div>
         )}
@@ -821,10 +829,10 @@ function HoursTracker({ onClose, onShiftChange }) {
     onShiftChange && onShiftChange();
   };
   return (
-    <div style={{ background:"#161616", border:"1px solid #2a2a2a", borderRadius:10, marginBottom:16, overflow:"hidden" }}>
-      <div style={{ padding:"14px 16px", borderBottom:"1px solid #1a1a1a", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+    <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
         <div style={{ fontWeight:700, fontSize:15 }}>⏱ Tímar</div>
-        <button onClick={onClose} style={{ background:"none", border:"none", color:"#555", fontSize:18, cursor:"pointer" }}>×</button>
+        <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
       </div>
       <div style={{ padding:"14px 16px" }}>
         {!clockedIn ? (
@@ -834,33 +842,33 @@ function HoursTracker({ onClose, onShiftChange }) {
           </div>
         ) : (
           <div style={{ textAlign:"center" }}>
-            <div style={{ color:"#555", fontSize:12, marginBottom:4 }}>{clockedIn.name} · stimplað inn</div>
-            <div style={{ fontSize:36, fontWeight:800, color:"#4a9a4a", marginBottom:2 }}>{fmtTime(clockedIn.rounded)}</div>
-            <div style={{ color:"#444", fontSize:11, marginBottom:4 }}>af {fmtTime(clockedIn.raw)}</div>
-            <div style={{ color:"#4a9a4a", fontSize:13, fontWeight:600, marginBottom:16 }}>⏱ {shiftElapsed(clockedIn.rounded)}</div>
+            <div style={{ color:"#8b9097", fontSize:12, marginBottom:4 }}>{clockedIn.name} · stimplað inn</div>
+            <div style={{ fontSize:40, fontWeight:600, color:INK, marginBottom:2, fontFamily:MONO }}>{fmtTime(clockedIn.rounded)}</div>
+            <div style={{ color:"#a4a9af", fontSize:11, marginBottom:4 }}>af {fmtTime(clockedIn.raw)}</div>
+            <div style={{ color:"#2e7d32", fontSize:13, fontWeight:600, marginBottom:16 }}>⏱ {shiftElapsed(clockedIn.rounded)}</div>
             <div style={{ marginBottom:14 }}>
-              <div style={{ color:"#666", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Pása tekin?</div>
+              <div style={{ color:"#7b8087", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Pása tekin?</div>
               <div style={{ display:"flex", gap:8, justifyContent:"center" }}>
-                {[{val:0,label:"Engin"},{val:1,label:"Matur"},{val:2,label:"Matur x2"}].map((b) => <button key={b.val} onClick={() => setBreaks(b.val)} style={{ background:breaks===b.val?"#e8f0e8":"#1a1a1a", color:breaks===b.val?"#111":"#666", border:`1px solid ${breaks===b.val?"#e8f0e8":"#333"}`, borderRadius:8, padding:"7px 14px", fontSize:12, fontWeight:breaks===b.val?700:400, cursor:"pointer" }}>{b.label}</button>)}
+                {[{val:0,label:"Engin"},{val:1,label:"Matur"},{val:2,label:"Matur x2"}].map((b) => <button key={b.val} onClick={() => setBreaks(b.val)} style={{ background:breaks===b.val?"#f2c200":"#eeeff1", color:breaks===b.val?"#16181c":"#7b8087", border:`2px solid ${breaks===b.val?"#f2c200":"#c6c9cd"}`, borderRadius:8, padding:"7px 14px", fontSize:12, fontWeight:breaks===b.val?700:400, cursor:"pointer" }}>{b.label}</button>)}
               </div>
             </div>
             <div style={{ marginBottom:12, textAlign:"left" }}>
               <label style={labelStyle}>Athugasemd (valkvæmt)</label>
               <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.d. rigning, bilun, aukaverk" style={{ ...inputStyle, fontSize:13 }} />
             </div>
-            <button onClick={clockOut} style={{ background:"#e8f0e8", color:"#111", border:"none", borderRadius:8, padding:"12px 32px", fontSize:14, fontWeight:700, cursor:"pointer", width:"100%" }}>Stimpla út</button>
+            <button onClick={clockOut} style={{ background:"#f2c200", color:"#16181c", border:"none", borderRadius:8, padding:"12px 32px", fontSize:14, fontWeight:700, cursor:"pointer", width:"100%" }}>Stimpla út</button>
           </div>
         )}
         {log.length > 0 && (
-          <div style={{ marginTop:14, borderTop:"1px solid #1a1a1a", paddingTop:12 }}>
+          <div style={{ marginTop:14, borderTop:"1px solid #dcdee1", paddingTop:12 }}>
             {log.map((e, i) => (
               <div key={i} style={{ marginBottom:8 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"#888" }}><span>{e.name}</span><span>{e.clockIn} → {e.clockOut}</span><span style={{ color:"#4a9a4a" }}>{e.hours}klst</span></div>
+                <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"#6b7076" }}><span>{e.name}</span><span>{e.clockIn} → {e.clockOut}</span><span style={{ color:"#2e7d32" }}>{e.hours}klst</span></div>
                 {e.breakNote && <div style={{ color:"#7a5a2a", fontSize:11, marginTop:2 }}>{e.breakNote}</div>}
               </div>
             ))}
-            {syncing && <div style={{ color:"#6aacf0", fontSize:11, textAlign:"center" }}>Sendi…</div>}
-            {synced && !syncing && <div style={{ color:"#4a9a4a", fontSize:11, textAlign:"center" }}>✓ Skráð</div>}
+            {syncing && <div style={{ color:"#1565c0", fontSize:11, textAlign:"center" }}>Sendi…</div>}
+            {synced && !syncing && <div style={{ color:"#2e7d32", fontSize:11, textAlign:"center" }}>✓ Skráð</div>}
           </div>
         )}
       </div>
@@ -880,20 +888,20 @@ function PrivateChecklist({ onClose }) {
   const reset = () => save(items.map((i) => ({...i, done:false})));
   const doneCount = items.filter((i) => i.done).length;
   return (
-    <div style={{ background:"#161616", border:"1px solid #2a2a2a", borderRadius:10, marginBottom:16, overflow:"hidden" }}>
-      <div style={{ padding:"14px 16px", borderBottom:"1px solid #1a1a1a", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-        <div style={{ fontWeight:700, fontSize:15 }}>🎒 Minn listi <span style={{ color:"#555", fontSize:12, fontWeight:400 }}>{doneCount}/{items.length}</span></div>
+    <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+        <div style={{ fontWeight:700, fontSize:15 }}>🎒 Minn listi <span style={{ color:"#8b9097", fontSize:12, fontWeight:400 }}>{doneCount}/{items.length}</span></div>
         <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-          {doneCount > 0 && <button onClick={reset} style={{ background:"none", border:"none", color:"#555", fontSize:12, cursor:"pointer" }}>Núllstilla</button>}
-          <button onClick={onClose} style={{ background:"none", border:"none", color:"#555", fontSize:18, cursor:"pointer" }}>×</button>
+          {doneCount > 0 && <button onClick={reset} style={{ background:"none", border:"none", color:"#8b9097", fontSize:12, cursor:"pointer" }}>Núllstilla</button>}
+          <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
         </div>
       </div>
       <div style={{ padding:"14px 16px" }}>
         {items.map((item) => (
-          <div key={item.id} style={{ display:"flex", alignItems:"center", gap:10, background:item.done?"#0f1a0f":"#111", border:`1px solid ${item.done?"#1e3a1e":"#222"}`, borderRadius:7, padding:"9px 12px", marginBottom:6 }}>
-            <div onClick={() => toggle(item.id)} style={{ width:18, height:18, borderRadius:4, flexShrink:0, cursor:"pointer", border:`2px solid ${item.done?"#4a9a4a":"#444"}`, background:item.done?"#1a4a1a":"transparent", display:"flex", alignItems:"center", justifyContent:"center" }}>{item.done && <span style={{ color:"#4a9a4a", fontSize:12 }}>✓</span>}</div>
-            <span style={{ flex:1, fontSize:13, color:item.done?"#4a7a4a":"#ccc", textDecoration:item.done?"line-through":"none" }}>{item.label}</span>
-            <button onClick={() => remove(item.id)} style={{ background:"none", border:"none", color:"#3a3a3a", cursor:"pointer", fontSize:15, padding:"0 2px" }}>×</button>
+          <div key={item.id} style={{ display:"flex", alignItems:"center", gap:10, background:item.done?"#eaf3ea":"#f7f7f8", border:`2px solid ${item.done?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"9px 12px", marginBottom:6 }}>
+            <div onClick={() => toggle(item.id)} style={{ width:18, height:18, borderRadius:4, flexShrink:0, cursor:"pointer", border:`2px solid ${item.done?"#2e7d32":"#b8bcc1"}`, background:item.done?"#2e7d32":"transparent", display:"flex", alignItems:"center", justifyContent:"center" }}>{item.done && <span style={{ color:"#2e7d32", fontSize:12 }}>✓</span>}</div>
+            <span style={{ flex:1, fontSize:13, color:item.done?"#3d6b40":"#2c3036", textDecoration:item.done?"line-through":"none" }}>{item.label}</span>
+            <button onClick={() => remove(item.id)} style={{ background:"none", border:"none", color:"#a4a9af", cursor:"pointer", fontSize:15, padding:"0 2px" }}>×</button>
           </div>
         ))}
         <div style={{ display:"flex", gap:6, marginTop:8 }}><input type="text" value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key==="Enter" && add()} placeholder="Bæta við…" style={{ ...inputStyle, flex:1, fontSize:13, padding:"6px 10px" }} /><button onClick={add} style={{ ...btnPrimary, padding:"6px 12px" }}>+</button></div>
@@ -966,10 +974,10 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
   // ---------- INDEX ----------
   if (!current) {
     return (
-      <div style={{ background:"#161616", border:"1px solid #2a2a2a", borderRadius:10, marginBottom:16, overflow:"hidden" }}>
-        <div style={{ padding:"14px 16px", borderBottom:"1px solid #1a1a1a", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+      <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+        <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div style={{ fontWeight:700, fontSize:15 }}>📋 Listar</div>
-          <button onClick={onClose} style={{ background:"none", border:"none", color:"#555", fontSize:18, cursor:"pointer" }}>×</button>
+          <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
         </div>
         <div style={{ padding:"14px 16px" }}>
           <div style={{ display:"flex", gap:6, marginBottom:14 }}>
@@ -977,7 +985,7 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
             <button onClick={addList} style={{ ...btnPrimary, padding:"8px 14px" }}>+</button>
           </div>
 
-          {lists.length === 0 && <div style={{ color:"#444", fontSize:13, textAlign:"center", padding:"20px 0" }}>Engir listar ennþá</div>}
+          {lists.length === 0 && <div style={{ color:"#a4a9af", fontSize:13, textAlign:"center", padding:"20px 0" }}>Engir listar ennþá</div>}
 
           {lists.map((l) => {
             const items = l.selected.map(projById).filter(Boolean);
@@ -985,19 +993,19 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
             const towns = [...new Set(items.map((p) => p.subRegion).filter(Boolean))];
             const done = items.length > 0 && openCount === 0;
             return (
-              <div key={l.id} onClick={() => setOpenId(l.id)} style={{ background:done?"#0f1a0f":"#111", border:`1px solid ${done?"#1e3a1e":"#222"}`, borderRadius:8, padding:"11px 13px", marginBottom:8, cursor:"pointer" }}>
+              <div key={l.id} onClick={() => setOpenId(l.id)} style={{ background:done?"#eaf3ea":"#f7f7f8", border:`2px solid ${done?"#b9d6ba":"#d8dade"}`, borderRadius:8, padding:"11px 13px", marginBottom:8, cursor:"pointer" }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
                   <div style={{ minWidth:0 }}>
-                    <div style={{ fontWeight:700, fontSize:14, color:done?"#4a7a4a":"#e0e0e0", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+                    <div style={{ fontWeight:700, fontSize:14, color:done?"#3d6b40":"#16181c", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                       {done && "✓ "}{l.name}
                     </div>
-                    <div style={{ color:"#555", fontSize:11, marginTop:2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+                    <div style={{ color:"#8b9097", fontSize:11, marginTop:2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                       {items.length} verkefni{openCount!==items.length ? ` · ${openCount} eftir` : ""}
                       {l.car ? ` · ${l.car}` : ""}
                       {towns.length ? ` · ${towns.join(", ")}` : ""}
                     </div>
                   </div>
-                  <span style={{ color:"#555", fontSize:14, flexShrink:0 }}>›</span>
+                  <span style={{ color:"#8b9097", fontSize:14, flexShrink:0 }}>›</span>
                 </div>
               </div>
             );
@@ -1027,31 +1035,31 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
   const toggleTick = (label) => updateList(current.id, { ticked: { ...current.ticked, [label]: !current.ticked[label] } });
 
   return (
-    <div style={{ background:"#161616", border:"1px solid #2a2a2a", borderRadius:10, marginBottom:16, overflow:"hidden" }}>
-      <div style={{ padding:"14px 16px", borderBottom:"1px solid #1a1a1a", display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
+    <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
-          <button onClick={() => setOpenId(null)} style={{ background:"none", border:"none", color:"#888", fontSize:13, cursor:"pointer", padding:0, flexShrink:0 }}>←</button>
+          <button onClick={() => setOpenId(null)} style={{ background:"none", border:"none", color:"#6b7076", fontSize:13, cursor:"pointer", padding:0, flexShrink:0 }}>←</button>
           <input value={current.name} onChange={(e) => updateList(current.id, { name:e.target.value })}
-            style={{ background:"none", border:"none", color:"#e0e0e0", fontWeight:700, fontSize:15, outline:"none", minWidth:0, width:"100%" }} />
+            style={{ background:"none", border:"none", color:"#16181c", fontWeight:700, fontSize:15, outline:"none", minWidth:0, width:"100%" }} />
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:0 }}>
-          <button onClick={() => removeList(current.id)} style={{ background:"none", border:"none", color:"#5a2a2a", fontSize:14, cursor:"pointer" }}>🗑</button>
-          <button onClick={onClose} style={{ background:"none", border:"none", color:"#555", fontSize:18, cursor:"pointer" }}>×</button>
+          <button onClick={() => removeList(current.id)} style={{ background:"none", border:"none", color:"#b3261e", fontSize:14, cursor:"pointer" }}>🗑</button>
+          <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
         </div>
       </div>
 
       <div style={{ padding:"14px 16px" }}>
-        {towns.length > 0 && <div style={{ color:"#555", fontSize:12, marginBottom:12 }}>📍 {towns.join(" → ")}</div>}
+        {towns.length > 0 && <div style={{ color:"#8b9097", fontSize:12, marginBottom:12 }}>📍 {towns.join(" → ")}</div>}
 
         <div style={{ marginBottom:12 }}>
           <label style={labelStyle}>Bíll (valkvæmt — síar listann)</label>
           <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
-            <button onClick={() => updateList(current.id, { car:"" })} style={{ background:!current.car?"#1a2a3a":"#111", color:!current.car?"#6aacf0":"#666", border:`1px solid ${!current.car?"#2a4a6a":"#333"}`, borderRadius:16, padding:"6px 12px", fontSize:12, fontWeight:!current.car?700:400, cursor:"pointer" }}>Allir</button>
+            <button onClick={() => updateList(current.id, { car:"" })} style={{ background:!current.car?"#e7eefb":"#f7f7f8", color:!current.car?"#1565c0":"#7b8087", border:`2px solid ${!current.car?"#a9c4e8":"#c6c9cd"}`, borderRadius:6, padding:"6px 12px", fontSize:12, fontWeight:!current.car?700:400, cursor:"pointer" }}>Allir</button>
             {savedCars.filter((x) => x !== "Óúthlutað").map((cName) => {
               const on = current.car === cName;
               return (
                 <button key={cName} onClick={() => updateList(current.id, { car:cName })}
-                  style={{ display:"inline-flex", alignItems:"center", gap:5, background:on?"#1a2a3a":"#111", color:on?"#6aacf0":"#666", border:`1px solid ${on?"#2a4a6a":"#333"}`, borderRadius:16, padding:"6px 12px", fontSize:12, fontWeight:on?700:400, cursor:"pointer" }}>
+                  style={{ display:"inline-flex", alignItems:"center", gap:5, background:on?"#e7eefb":"#f7f7f8", color:on?"#1565c0":"#7b8087", border:`2px solid ${on?"#a9c4e8":"#c6c9cd"}`, borderRadius:6, padding:"6px 12px", fontSize:12, fontWeight:on?700:400, cursor:"pointer" }}>
                   <span style={{ fontSize:9, opacity:on?1:0.5 }}>{(VEHICLE_ICONS[cName]||{}).dot || "🚗"}</span>{cName}
                 </button>
               );
@@ -1059,29 +1067,29 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
           </div>
         </div>
 
-        <div style={{ color:"#666", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Verkefni í lista</div>
-        {items.length === 0 && <div style={{ color:"#444", fontSize:13, marginBottom:8 }}>Ekkert valið ennþá</div>}
+        <div style={{ color:"#7b8087", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Verkefni í lista</div>
+        {items.length === 0 && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:8 }}>Ekkert valið ennþá</div>}
         {items.map((p) => (
-          <div key={p.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, background:p.finished?"#0f1a0f":"#111", border:`1px solid ${p.finished?"#1e3a1e":"#222"}`, borderRadius:7, padding:"9px 12px", marginBottom:6 }}>
+          <div key={p.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, background:p.finished?"#eaf3ea":"#f7f7f8", border:`2px solid ${p.finished?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"9px 12px", marginBottom:6 }}>
             <div style={{ minWidth:0 }}>
-              <div style={{ fontSize:13, color:p.finished?"#4a7a4a":"#ccc", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.finished && "✓ "}{p.name}</div>
-              <div style={{ color:"#555", fontSize:11 }}>{p.subRegion || p.region}</div>
+              <div style={{ fontSize:13, color:p.finished?"#3d6b40":"#2c3036", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.finished && "✓ "}{p.name}</div>
+              <div style={{ color:"#8b9097", fontSize:11 }}>{p.subRegion || p.region}</div>
             </div>
-            {!p.finished && <button onClick={() => onStartWork(p.id)} style={{ background:"#1a2a3a", color:"#6aacf0", border:"1px solid #2a4a6a", borderRadius:6, padding:"6px 12px", fontSize:12, fontWeight:700, cursor:"pointer", flexShrink:0 }}>▶ Byrja</button>}
+            {!p.finished && <button onClick={() => onStartWork(p.id)} style={{ background:"#e7eefb", color:"#1565c0", border:"2px solid #a9c4e8", borderRadius:6, padding:"6px 12px", fontSize:12, fontWeight:700, cursor:"pointer", flexShrink:0 }}>▶ Byrja</button>}
           </div>
         ))}
 
         {merged.length > 0 && (
           <div style={{ marginTop:16 }}>
-            <div style={{ color:"#666", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Taka með · {tickedCount}/{merged.length}</div>
+            <div style={{ color:"#7b8087", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Taka með · {tickedCount}/{merged.length}</div>
             {merged.map((m) => {
               const on = !!current.ticked[m.label];
               return (
-                <div key={m.label} onClick={() => toggleTick(m.label)} style={{ display:"flex", alignItems:"center", gap:10, background:on?"#0f1a0f":"#111", border:`1px solid ${on?"#1e3a1e":"#222"}`, borderRadius:7, padding:"9px 12px", marginBottom:6, cursor:"pointer" }}>
-                  <div style={{ width:18, height:18, borderRadius:4, border:`2px solid ${on?"#4a9a4a":"#444"}`, background:on?"#1a4a1a":"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>{on && <span style={{ color:"#4a9a4a", fontSize:12 }}>✓</span>}</div>
+                <div key={m.label} onClick={() => toggleTick(m.label)} style={{ display:"flex", alignItems:"center", gap:10, background:on?"#eaf3ea":"#f7f7f8", border:`2px solid ${on?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"9px 12px", marginBottom:6, cursor:"pointer" }}>
+                  <div style={{ width:18, height:18, borderRadius:4, border:`2px solid ${on?"#2e7d32":"#b8bcc1"}`, background:on?"#2e7d32":"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>{on && <span style={{ color:"#2e7d32", fontSize:12 }}>✓</span>}</div>
                   <div style={{ minWidth:0 }}>
-                    <span style={{ fontSize:13, color:on?"#4a7a4a":"#ccc", textDecoration:on?"line-through":"none" }}>{m.label}</span>
-                    {m.from.length > 1 && <div style={{ color:"#444", fontSize:10 }}>{m.from.length} verkefni</div>}
+                    <span style={{ fontSize:13, color:on?"#3d6b40":"#2c3036", textDecoration:on?"line-through":"none" }}>{m.label}</span>
+                    {m.from.length > 1 && <div style={{ color:"#a4a9af", fontSize:10 }}>{m.from.length} verkefni</div>}
                   </div>
                 </div>
               );
@@ -1089,17 +1097,17 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
           </div>
         )}
 
-        <div style={{ marginTop:16, paddingTop:14, borderTop:"1px solid #1a1a1a" }}>
-          <div style={{ color:"#666", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Bæta við verkefnum</div>
-          {candidates.length === 0 && <div style={{ color:"#444", fontSize:13 }}>Engin virk verkefni{current.car ? ` á ${current.car}` : ""}</div>}
+        <div style={{ marginTop:16, paddingTop:14, borderTop:"1px solid #dcdee1" }}>
+          <div style={{ color:"#7b8087", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Bæta við verkefnum</div>
+          {candidates.length === 0 && <div style={{ color:"#a4a9af", fontSize:13 }}>Engin virk verkefni{current.car ? ` á ${current.car}` : ""}</div>}
           {candidates.map((p) => {
             const on = current.selected.includes(p.id);
             return (
-              <div key={p.id} onClick={() => toggleProject(p.id)} style={{ display:"flex", alignItems:"center", gap:10, background:on?"#0f1a0f":"#111", border:`1px solid ${on?"#1e3a1e":"#222"}`, borderRadius:8, padding:"9px 12px", marginBottom:6, cursor:"pointer" }}>
-                <div style={{ width:18, height:18, borderRadius:4, border:`2px solid ${on?"#4a9a4a":"#444"}`, background:on?"#1a4a1a":"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>{on && <span style={{ color:"#4a9a4a", fontSize:12 }}>✓</span>}</div>
+              <div key={p.id} onClick={() => toggleProject(p.id)} style={{ display:"flex", alignItems:"center", gap:10, background:on?"#eaf3ea":"#f7f7f8", border:`2px solid ${on?"#b9d6ba":"#d8dade"}`, borderRadius:8, padding:"9px 12px", marginBottom:6, cursor:"pointer" }}>
+                <div style={{ width:18, height:18, borderRadius:4, border:`2px solid ${on?"#2e7d32":"#b8bcc1"}`, background:on?"#2e7d32":"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>{on && <span style={{ color:"#2e7d32", fontSize:12 }}>✓</span>}</div>
                 <div style={{ minWidth:0 }}>
-                  <div style={{ color:"#e0e0e0", fontSize:13 }}>{p.name}</div>
-                  <div style={{ color:"#555", fontSize:11 }}>{p.subRegion || p.region}{carsOf(p).length ? " · " + carsOf(p).join(" · ") : ""}</div>
+                  <div style={{ color:"#16181c", fontSize:13 }}>{p.name}</div>
+                  <div style={{ color:"#8b9097", fontSize:11 }}>{p.subRegion || p.region}{carsOf(p).length ? " · " + carsOf(p).join(" · ") : ""}</div>
                 </div>
               </div>
             );
@@ -1126,33 +1134,33 @@ function WorkMode({ project, onUpdate, onExit }) {
   };
   const hasDrawings = (project.drawings||[]).length > 0;
   return (
-    <div style={{ minHeight:"100vh", background:"#0a0a0a", color:"#e0e0e0", fontFamily:"'Inter', system-ui, sans-serif", maxWidth:600, margin:"0 auto", padding:"0 0 40px" }}>
-      <div style={{ padding:"16px 16px 14px", borderBottom:"1px solid #1a1a1a", position:"sticky", top:0, background:"#0a0a0a", zIndex:10 }}>
+    <div style={{ minHeight:"100vh", background:"#e9eaec", color:"#16181c", fontFamily:SIGN, maxWidth:600, margin:"0 auto", padding:"0 0 40px" }}>
+      <div style={{ padding:"16px 16px 14px", borderBottom:"1px solid #dcdee1", position:"sticky", top:0, background:"#e9eaec", zIndex:10 }}>
         <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-          <button onClick={onExit} style={{ background:"none", border:"1px solid #333", borderRadius:8, color:"#888", fontSize:13, padding:"6px 12px", cursor:"pointer", flexShrink:0 }}>← Til baka</button>
+          <button onClick={onExit} style={{ background:"none", border:"2px solid #c6c9cd", borderRadius:8, color:"#6b7076", fontSize:13, padding:"6px 12px", cursor:"pointer", flexShrink:0 }}>← Til baka</button>
           <div style={{ minWidth:0 }}>
             <div style={{ fontWeight:800, fontSize:16, letterSpacing:-0.3, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{project.name}</div>
-            <div style={{ color:"#444", fontSize:11 }}>Í vinnslu · {carsLabel(project)}</div>
+            <div style={{ color:"#a4a9af", fontSize:11 }}>Í vinnslu · {carsLabel(project)}</div>
           </div>
           {!project.finished && (
-            <button onClick={() => onUpdate({ ...project, finished:true })} style={{ background:"#1a3a1a", color:"#4a9a4a", border:"1px solid #2a5a2a", borderRadius:6, padding:"6px 12px", fontSize:12, cursor:"pointer", marginLeft:"auto", flexShrink:0 }}>✓ Lokið</button>
+            <button onClick={() => onUpdate({ ...project, finished:true })} style={{ background:"#dfeddf", color:"#2e7d32", border:"2px solid #a5c9a7", borderRadius:6, padding:"6px 12px", fontSize:12, cursor:"pointer", marginLeft:"auto", flexShrink:0 }}>✓ Lokið</button>
           )}
         </div>
       </div>
       <div style={{ padding:"14px 16px 0" }}>
-        {project.notes && <div style={{ background:"#111", border:"1px solid #2a2a2a", borderRadius:8, padding:"10px 12px", marginBottom:14, color:"#888", fontSize:13, fontStyle:"italic", lineHeight:1.5 }}>{project.notes}</div>}
+        {project.notes && <div style={{ background:"#f7f7f8", border:"2px solid #d0d3d7", borderRadius:8, padding:"10px 12px", marginBottom:14, color:"#6b7076", fontSize:13, fontStyle:"italic", lineHeight:1.5 }}>{project.notes}</div>}
         {hasDrawings && (
           <div style={{ marginBottom:14 }}>
-            <div style={{ color:"#666", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Teikningar</div>
+            <div style={{ color:"#7b8087", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:8 }}>Teikningar</div>
             {project.drawings.map((d) => (
-              <div key={d.id} style={{ display:"flex", alignItems:"center", gap:8, background:"#1a1a1a", borderRadius:6, padding:"9px 12px", marginBottom:6 }}>
-                <span style={{ color:"#555", fontSize:13 }}>[+]</span>
-                {d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" style={{ color:"#7ab8f5", fontSize:14, flex:1, textDecoration:"none", fontWeight:600 }}>{d.label}</a> : <span style={{ color:"#ccc", fontSize:14, flex:1 }}>{d.label}</span>}
+              <div key={d.id} style={{ display:"flex", alignItems:"center", gap:8, background:"#eeeff1", borderRadius:6, padding:"9px 12px", marginBottom:6 }}>
+                <span style={{ color:"#8b9097", fontSize:13 }}>[+]</span>
+                {d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" style={{ color:"#1565c0", fontSize:14, flex:1, textDecoration:"none", fontWeight:600 }}>{d.label}</a> : <span style={{ color:"#2c3036", fontSize:14, flex:1 }}>{d.label}</span>}
               </div>
             ))}
           </div>
         )}
-        {(project.notes || hasDrawings) && <div style={{ borderTop:"1px solid #1a1a1a", marginBottom:14 }} />}
+        {(project.notes || hasDrawings) && <div style={{ borderTop:"1px solid #dcdee1", marginBottom:14 }} />}
         {single ? (
           // Single-site: log straight into the hidden verkefni, no middle level shown
           <div>
@@ -1169,8 +1177,8 @@ function WorkMode({ project, onUpdate, onExit }) {
           </div>
         ) : (
         <>
-        <div style={{ color:"#666", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:10 }}>Verkefni</div>
-        {project.locations.length === 0 && <div style={{ color:"#444", fontSize:13, marginBottom:10 }}>Ekkert skráð enn — bættu við hér að neðan</div>}
+        <div style={{ color:"#7b8087", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:10 }}>Verkefni</div>
+        {project.locations.length === 0 && <div style={{ color:"#a4a9af", fontSize:13, marginBottom:10 }}>Ekkert skráð enn — bættu við hér að neðan</div>}
         {project.locations.map((loc) => (
           <LocationLog key={loc.id} location={loc} project={project} onUpdate={updateLocation}
             onDelete={(id) => onUpdate({ ...project, locations:project.locations.filter((l) => l.id!==id) })} />
@@ -1204,8 +1212,8 @@ function EditProjectForm({ project, onSave, onCancel }) {
   const [projectType, setProjectType] = useState(project.projectType || "seasonal");
   const save = () => { if (!name.trim()) return; onSave({ ...project, name:name.trim(), region, subRegion, assignedCars, assignedTo:undefined, client:client.trim(), projectType, unplanned:false }); };
   return (
-    <div style={{ background:"#1a1a1a", border:"1px solid #333", borderRadius:8, padding:14, marginBottom:12 }}>
-      <div style={{ fontWeight:600, color:"#e0e0e0", fontSize:13, marginBottom:12 }}>Breyta verkefni</div>
+    <div style={{ background:"#eeeff1", border:"2px solid #c6c9cd", borderRadius:8, padding:14, marginBottom:12 }}>
+      <div style={{ fontWeight:600, color:"#16181c", fontSize:13, marginBottom:12 }}>Breyta verkefni</div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Nafn verkefnis</label><input type="text" value={name} onChange={(e)=>setName(e.target.value)} style={inputStyle} /></div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Svæði</label>
         <select value={region} onChange={(e)=>{setRegion(e.target.value);setSubRegion("");}} style={selectStyle}>{savedRegions.map((r)=><option key={r}>{r}</option>)}</select>
@@ -1221,13 +1229,13 @@ function EditProjectForm({ project, onSave, onCancel }) {
             const on = assignedCars.includes(cName);
             return (
               <button key={cName} onClick={() => setAssignedCars(on ? assignedCars.filter((x) => x !== cName) : [...assignedCars, cName])}
-                style={{ display:"inline-flex", alignItems:"center", gap:5, background:on?"#1a2a3a":"#111", color:on?"#6aacf0":"#666", border:`1px solid ${on?"#2a4a6a":"#333"}`, borderRadius:16, padding:"6px 12px", fontSize:12, fontWeight:on?700:400, cursor:"pointer" }}>
+                style={{ display:"inline-flex", alignItems:"center", gap:5, background:on?"#e7eefb":"#f7f7f8", color:on?"#1565c0":"#7b8087", border:`2px solid ${on?"#a9c4e8":"#c6c9cd"}`, borderRadius:6, padding:"6px 12px", fontSize:12, fontWeight:on?700:400, cursor:"pointer" }}>
                 <span style={{ fontSize:9, opacity:on?1:0.5 }}>{(VEHICLE_ICONS[cName]||{}).dot || "🚗"}</span>{cName}
               </button>
             );
           })}
         </div>
-        {assignedCars.length === 0 && <div style={{ color:"#444", fontSize:11, marginTop:5 }}>Óúthlutað</div>}
+        {assignedCars.length === 0 && <div style={{ color:"#a4a9af", fontSize:11, marginTop:5 }}>Óúthlutað</div>}
       </div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Viðskiptavinur</label>
         <input type="text" value={client} onChange={(e)=>setClient(e.target.value)} placeholder="t.d. Krónan" style={inputStyle} list="rml-clients" />
@@ -1235,7 +1243,7 @@ function EditProjectForm({ project, onSave, onCancel }) {
       <div style={{ marginBottom:12 }}><label style={labelStyle}>Tegund verkefnis</label>
         <div style={{ display:"flex", gap:8 }}>
           {[{val:"seasonal",label:"🔄 Árleg verk"},{val:"oneoff",label:"1️⃣ Einstök verk"}].map((t) => (
-            <button key={t.val} onClick={() => setProjectType(t.val)} style={{ flex:1, background:projectType===t.val?"#e8f0e8":"#111", color:projectType===t.val?"#111":"#666", border:`1px solid ${projectType===t.val?"#e8f0e8":"#333"}`, borderRadius:8, padding:"8px", fontSize:12, fontWeight:projectType===t.val?700:400, cursor:"pointer" }}>{t.label}</button>
+            <button key={t.val} onClick={() => setProjectType(t.val)} style={{ flex:1, background:projectType===t.val?"#f2c200":"#f7f7f8", color:projectType===t.val?"#16181c":"#7b8087", border:`2px solid ${projectType===t.val?"#f2c200":"#c6c9cd"}`, borderRadius:8, padding:"8px", fontSize:12, fontWeight:projectType===t.val?700:400, cursor:"pointer" }}>{t.label}</button>
           ))}
         </div>
       </div>
@@ -1267,23 +1275,23 @@ function ProjectCard({ project, onUpdate, onDelete, onStartWork, onMoveUp, onMov
   const locSummary = single ? "" : project.locations.map((l) => l.workItems.length > 0 ? `${l.name} (${l.workItems.length})` : l.name).join(" · ");
 
   return (
-    <div style={{ background:"#161616", border:project.finished?"1px solid #2a3a2a":"1px solid #2a2a2a", borderRadius:10, marginBottom:collapsed?6:12, overflow:"hidden" }}>
+    <div style={{ background:"#ffffff", border:project.finished?"1px solid #b9d6ba":"1px solid #d0d3d7", borderRadius:8, marginBottom:collapsed?6:12, overflow:"hidden" }}>
       <div style={{ padding:"10px 12px", display:"flex", alignItems:"center", gap:8 }}>
         <div style={{ display:"flex", flexDirection:"column", gap:2, flexShrink:0 }}>
-          <button onClick={(e) => { e.stopPropagation(); onMoveUp(); }} disabled={isFirst} style={{ background:"none", border:"none", color:isFirst?"#2a2a2a":"#555", cursor:isFirst?"default":"pointer", fontSize:13, padding:"1px 4px", lineHeight:1 }}>▲</button>
-          <button onClick={(e) => { e.stopPropagation(); onMoveDown(); }} disabled={isLast} style={{ background:"none", border:"none", color:isLast?"#2a2a2a":"#555", cursor:isLast?"default":"pointer", fontSize:13, padding:"1px 4px", lineHeight:1 }}>▼</button>
+          <button onClick={(e) => { e.stopPropagation(); onMoveUp(); }} disabled={isFirst} style={{ background:"none", border:"none", color:isFirst?"#b0b4b9":"#8b9097", cursor:isFirst?"default":"pointer", fontSize:13, padding:"1px 4px", lineHeight:1 }}>▲</button>
+          <button onClick={(e) => { e.stopPropagation(); onMoveDown(); }} disabled={isLast} style={{ background:"none", border:"none", color:isLast?"#b0b4b9":"#8b9097", cursor:isLast?"default":"pointer", fontSize:13, padding:"1px 4px", lineHeight:1 }}>▼</button>
         </div>
         <div onClick={() => { if (!collapsed) setExpanded(!expanded); }} style={{ flex:1, cursor:"pointer", minWidth:0 }}>
           <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-            <span style={{ fontWeight:700, color:project.finished?"#4a7a4a":"#e0e0e0", fontSize:15, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{project.name}</span>
-            <button onClick={(e) => { e.stopPropagation(); setExpanded(true); setEditingProject(!editingProject); }} style={{ background:"none", border:"none", color:"#444", cursor:"pointer", fontSize:12, padding:"0 2px", flexShrink:0 }}>✏️</button>
+            <span style={{ fontWeight:700, color:project.finished?"#3d6b40":"#16181c", fontSize:15, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{project.name}</span>
+            <button onClick={(e) => { e.stopPropagation(); setExpanded(true); setEditingProject(!editingProject); }} style={{ background:"none", border:"none", color:"#a4a9af", cursor:"pointer", fontSize:12, padding:"0 2px", flexShrink:0 }}>✏️</button>
           </div>
           {collapsed ? (
-            <div style={{ color:"#444", fontSize:11, marginTop:1, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+            <div style={{ color:"#a4a9af", fontSize:11, marginTop:1, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
               {carsOf(project).length>0 && <span>{carsOf(project).join(" · ")} · </span>}<span>{totalItems} stk</span>{locSummary && <span> · {locSummary}</span>}
             </div>
           ) : (
-            <div style={{ color:"#555", fontSize:12, marginTop:2 }}>
+            <div style={{ color:"#8b9097", fontSize:12, marginTop:2 }}>
               {project.region}{project.subRegion?" > "+project.subRegion:""}
               {carsOf(project).length?" · "+carsOf(project).join(" · "):""}
               {" · "}{totalItems} skráning{totalItems!==1?"ar":""}
@@ -1293,10 +1301,10 @@ function ProjectCard({ project, onUpdate, onDelete, onStartWork, onMoveUp, onMov
           )}
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
-          {project.unplanned && <span title="Óvænt verk — vantar upplýsingar" style={{ background:"#2a2a10", color:"#c0a040", borderRadius:4, padding:"2px 6px", fontSize:11 }}>⚡</span>}
-          {project.onHold && !project.finished && <span style={{ background:"#2a2a10", color:"#c0a040", borderRadius:4, padding:"2px 6px", fontSize:11 }}>Í bið</span>}
-          {project.finished && <span style={{ background:"#1a3a1a", color:"#4a9a4a", borderRadius:4, padding:"2px 6px", fontSize:11 }}>Lokið</span>}
-          <button onClick={(e) => { e.stopPropagation(); setCollapsed(!collapsed); setExpanded(false); }} style={{ background:"none", border:"1px solid #2a2a2a", borderRadius:6, color:"#555", cursor:"pointer", fontSize:11, padding:"3px 8px" }}>{collapsed ? "▼ Opna" : "▲ Loka"}</button>
+          {project.unplanned && <span title="Óvænt verk — vantar upplýsingar" style={{ background:"#fdf3d0", color:"#8a6d00", borderRadius:4, padding:"2px 6px", fontSize:11 }}>⚡</span>}
+          {project.onHold && !project.finished && <span style={{ background:"#fdf3d0", color:"#8a6d00", borderRadius:4, padding:"2px 6px", fontSize:11 }}>Í bið</span>}
+          {project.finished && <span style={{ background:"#dfeddf", color:"#2e7d32", borderRadius:4, padding:"2px 6px", fontSize:11 }}>Lokið</span>}
+          <button onClick={(e) => { e.stopPropagation(); setCollapsed(!collapsed); setExpanded(false); }} style={{ background:"none", border:"2px solid #d0d3d7", borderRadius:6, color:"#8b9097", cursor:"pointer", fontSize:11, padding:"3px 8px" }}>{collapsed ? "▼ Opna" : "▲ Loka"}</button>
         </div>
       </div>
 
@@ -1304,19 +1312,19 @@ function ProjectCard({ project, onUpdate, onDelete, onStartWork, onMoveUp, onMov
         <div style={{ padding:"0 16px 16px" }}>
           {editingProject && <EditProjectForm project={project} onSave={(updated) => { onUpdate(updated); setEditingProject(false); }} onCancel={() => setEditingProject(false)} />}
           {!project.finished && (
-            <button onClick={onStartWork} style={{ background:"#1a2a3a", color:"#6aacf0", border:"1px solid #2a4a6a", borderRadius:8, padding:"12px 16px", fontSize:14, cursor:"pointer", fontWeight:700, width:"100%", marginBottom:14 }}>▶ Byrja vinnu</button>
+            <button onClick={onStartWork} style={{ background:PAINT, color:INK, border:"2px solid "+INK, borderRadius:8, padding:"14px 16px", fontSize:16, cursor:"pointer", fontWeight:700, width:"100%", marginBottom:14, fontFamily:SIGN, letterSpacing:"0.06em", textTransform:"uppercase" }}>▶ Byrja vinnu</button>
           )}
           <NotesSection notes={project.notes} onUpdate={(notes) => onUpdate({ ...project, notes })} />
-          <div style={{ borderTop:"1px solid #1a1a1a", marginTop:4, marginBottom:14 }} />
+          <div style={{ borderTop:"1px solid #dcdee1", marginTop:4, marginBottom:14 }} />
           <ChecklistSection checklist={project.checklist||[]} onUpdate={(checklist) => onUpdate({ ...project, checklist })} />
-          <div style={{ borderTop:"1px solid #1a1a1a", marginBottom:14 }} />
-          <div style={{ background:"#0c160c", border:"1px solid #1e3a1e", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
+          <div style={{ borderTop:"1px solid #dcdee1", marginBottom:14 }} />
+          <div style={{ background:"#eaf3ea", border:"2px solid #b9d6ba", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
             <ContactSection contacts={project.contacts||[]} onUpdate={(contacts) => onUpdate({ ...project, contacts })} />
           </div>
           <DrawingsSection drawings={project.drawings||[]} onUpdate={(drawings) => onUpdate({ ...project, drawings })} />
-          <div style={{ borderTop:"1px solid #1a1a1a", marginBottom:12 }} />
+          <div style={{ borderTop:"1px solid #dcdee1", marginBottom:12 }} />
           <CommentsSection project={project} />
-          <div style={{ borderTop:"1px solid #1a1a1a", marginBottom:12 }} />
+          <div style={{ borderTop:"1px solid #dcdee1", marginBottom:12 }} />
           {single ? (
             <div>
               <LocationLog key={project.locations[0].id} location={project.locations[0]} project={project} onUpdate={updateLocation} hideName />
@@ -1347,10 +1355,10 @@ function ProjectCard({ project, onUpdate, onDelete, onStartWork, onMoveUp, onMov
             )}
             </>
           )}
-          <div style={{ display:"flex", gap:8, marginTop:14, paddingTop:14, borderTop:"1px solid #222" }}>
+          <div style={{ display:"flex", gap:8, marginTop:14, paddingTop:14, borderTop:"1px solid #d8dade" }}>
             <button onClick={() => onUpdate({ ...project, finished:!project.finished })} style={project.finished?btnSecondary:btnSuccess}>{project.finished?"Enduropna":"Merkja lokið"}</button>
-            <button onClick={() => onUpdate({ ...project, onHold:!project.onHold })} style={{ ...btnSecondary, color:project.onHold?"#c0a040":"#888", borderColor:project.onHold?"#5a4a10":"#333" }}>{project.onHold?"Taka úr bið":"Setja í bið"}</button>
-            <button onClick={() => { if (window.confirm("Ertu viss um að þú viljir eyða þessu verkefni?")) onDelete(project.id); }} style={{ ...btnSecondary, color:"#7a3a3a" }}>Eyða</button>
+            <button onClick={() => onUpdate({ ...project, onHold:!project.onHold })} style={{ ...btnSecondary, color:project.onHold?"#8a6d00":"#6b7076", borderColor:project.onHold?"#e0c65a":"#c6c9cd" }}>{project.onHold?"Taka úr bið":"Setja í bið"}</button>
+            <button onClick={() => { if (window.confirm("Ertu viss um að þú viljir eyða þessu verkefni?")) onDelete(project.id); }} style={{ ...btnSecondary, color:"#b3261e" }}>Eyða</button>
           </div>
         </div>
       )}
@@ -1375,8 +1383,8 @@ function NewProjectForm({ onAdd, onCancel }) {
     onAdd({ id:Date.now(), name:name.trim(), region, subRegion, assignedCars, client:client.trim(), notes, finished:false, onHold:false, drawings:[], locations:[{ id:Date.now()+1, name:name.trim(), workItems:[], address:"", _auto:true }], contacts:[], checklist:[], projectType });
   };
   return (
-    <div style={{ background:"#161616", border:"1px solid #333", borderRadius:10, padding:16, marginBottom:16 }}>
-      <div style={{ fontWeight:700, color:"#e0e0e0", marginBottom:14 }}>Nýtt verkefni</div>
+    <div style={{ background:"#ffffff", border:"2px solid #c6c9cd", borderRadius:8, padding:16, marginBottom:16 }}>
+      <div style={{ fontWeight:700, color:"#16181c", marginBottom:14 }}>Nýtt verkefni</div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Nafn verkefnis</label><input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="t.d. Akureyri Bílastæðasjóður" style={inputStyle} /></div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Svæði</label>
         <select value={region} onChange={(e) => { setRegion(e.target.value); setSubRegion(""); }} style={selectStyle}>{savedRegions.map((r) => <option key={r}>{r}</option>)}</select>
@@ -1392,13 +1400,13 @@ function NewProjectForm({ onAdd, onCancel }) {
             const on = assignedCars.includes(cName);
             return (
               <button key={cName} onClick={() => setAssignedCars(on ? assignedCars.filter((x) => x !== cName) : [...assignedCars, cName])}
-                style={{ display:"inline-flex", alignItems:"center", gap:5, background:on?"#1a2a3a":"#111", color:on?"#6aacf0":"#666", border:`1px solid ${on?"#2a4a6a":"#333"}`, borderRadius:16, padding:"6px 12px", fontSize:12, fontWeight:on?700:400, cursor:"pointer" }}>
+                style={{ display:"inline-flex", alignItems:"center", gap:5, background:on?"#e7eefb":"#f7f7f8", color:on?"#1565c0":"#7b8087", border:`2px solid ${on?"#a9c4e8":"#c6c9cd"}`, borderRadius:6, padding:"6px 12px", fontSize:12, fontWeight:on?700:400, cursor:"pointer" }}>
                 <span style={{ fontSize:9, opacity:on?1:0.5 }}>{(VEHICLE_ICONS[cName]||{}).dot || "🚗"}</span>{cName}
               </button>
             );
           })}
         </div>
-        {assignedCars.length === 0 && <div style={{ color:"#444", fontSize:11, marginTop:5 }}>Óúthlutað</div>}
+        {assignedCars.length === 0 && <div style={{ color:"#a4a9af", fontSize:11, marginTop:5 }}>Óúthlutað</div>}
       </div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Viðskiptavinur (valkvæmt)</label>
         <input type="text" value={client} onChange={(e) => setClient(e.target.value)} placeholder="t.d. Krónan" style={inputStyle} list="rml-clients" />
@@ -1406,7 +1414,7 @@ function NewProjectForm({ onAdd, onCancel }) {
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Tegund verkefnis</label>
         <div style={{ display:"flex", gap:8 }}>
           {[{val:"seasonal",label:"🔄 Árleg verk"},{val:"oneoff",label:"1️⃣ Einstök verk"}].map((t) => (
-            <button key={t.val} onClick={() => setProjectType(t.val)} style={{ flex:1, background:projectType===t.val?"#e8f0e8":"#111", color:projectType===t.val?"#111":"#666", border:`1px solid ${projectType===t.val?"#e8f0e8":"#333"}`, borderRadius:8, padding:"8px", fontSize:13, fontWeight:projectType===t.val?700:400, cursor:"pointer" }}>{t.label}</button>
+            <button key={t.val} onClick={() => setProjectType(t.val)} style={{ flex:1, background:projectType===t.val?"#f2c200":"#f7f7f8", color:projectType===t.val?"#16181c":"#7b8087", border:`2px solid ${projectType===t.val?"#f2c200":"#c6c9cd"}`, borderRadius:8, padding:"8px", fontSize:13, fontWeight:projectType===t.val?700:400, cursor:"pointer" }}>{t.label}</button>
           ))}
         </div>
       </div>
@@ -1460,9 +1468,9 @@ function QuickJobForm({ onAdd, onCancel }) {
   };
 
   return (
-    <div style={{ background:"#161616", border:"1px solid #5a4a10", borderRadius:10, padding:16, marginBottom:16 }}>
-      <div style={{ fontWeight:700, color:"#c0a040", marginBottom:4 }}>⚡ Óvænt verk</div>
-      <div style={{ color:"#666", fontSize:12, marginBottom:14, lineHeight:1.5 }}>
+    <div style={{ background:"#ffffff", border:"2px solid #e0c65a", borderRadius:8, padding:16, marginBottom:16 }}>
+      <div style={{ fontWeight:700, color:"#8a6d00", marginBottom:4 }}>⚡ Óvænt verk</div>
+      <div style={{ color:"#7b8087", fontSize:12, marginBottom:14, lineHeight:1.5 }}>
         Bara það sem þarf til að rukka. Restina má fylla inn seinna.
       </div>
 
@@ -1470,14 +1478,14 @@ function QuickJobForm({ onAdd, onCancel }) {
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="t.d. Bílastæði Hafnarbraut 12" style={inputStyle} autoFocus />
       </div>
 
-      <div style={{ color:"#c0a040", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, margin:"14px 0 8px" }}>🧾 Reikningur sendist á</div>
+      <div style={{ color:"#8a6d00", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, margin:"14px 0 8px" }}>🧾 Reikningur sendist á</div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Nafn eða fyrirtæki</label>
         <input type="text" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="t.d. Húsfélag Hafnarbraut 12" style={inputStyle} />
       </div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Kennitala</label>
         <input type="text" inputMode="numeric" value={kennitala} onChange={(e) => onKt(e.target.value)} placeholder="123456-7890"
-          style={{ ...inputStyle, borderColor: ktIncomplete ? "#5a4a10" : "#333", letterSpacing:0.5 }} />
-        {ktIncomplete && <div style={{ color:"#c0a040", fontSize:11, marginTop:4 }}>Kennitala er 10 tölustafir</div>}
+          style={{ ...inputStyle, borderColor: ktIncomplete ? "#e0c65a" : "#c6c9cd", letterSpacing:0.5 }} />
+        {ktIncomplete && <div style={{ color:"#8a6d00", fontSize:11, marginTop:4 }}>Kennitala er 10 tölustafir</div>}
       </div>
       <div style={{ marginBottom:10 }}><label style={labelStyle}>Símanúmer</label>
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="t.d. 555 1234" style={inputStyle} />
@@ -1487,10 +1495,10 @@ function QuickJobForm({ onAdd, onCancel }) {
       </div>
 
       {showSite ? (
-        <div style={{ borderTop:"1px solid #222", marginTop:14, paddingTop:12 }}>
+        <div style={{ borderTop:"1px solid #d8dade", marginTop:14, paddingTop:12 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-            <div style={{ color:"#4a9a4a", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5 }}>📞 Tengiliður á staðnum</div>
-            <button onClick={() => { setShowSite(false); setSiteName(""); setSitePhone(""); }} style={{ background:"none", border:"none", color:"#555", fontSize:12, cursor:"pointer" }}>Fjarlægja</button>
+            <div style={{ color:"#2e7d32", fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5 }}>📞 Tengiliður á staðnum</div>
+            <button onClick={() => { setShowSite(false); setSiteName(""); setSitePhone(""); }} style={{ background:"none", border:"none", color:"#8b9097", fontSize:12, cursor:"pointer" }}>Fjarlægja</button>
           </div>
           <div style={{ marginBottom:8 }}><input type="text" value={siteName} onChange={(e) => setSiteName(e.target.value)} placeholder="Nafn" style={inputStyle} /></div>
           <div style={{ marginBottom:10 }}><input type="tel" value={sitePhone} onChange={(e) => setSitePhone(e.target.value)} placeholder="Símanúmer" style={inputStyle} /></div>
@@ -1513,6 +1521,710 @@ function QuickJobForm({ onAdd, onCancel }) {
   );
 }
 
+// ── Staðlar / reference crib sheet ────────────────────────────────────────────
+// Values are the company's own — seeded only from what Jón confirmed or what the
+// app already holds. Everything else is entered by the user.
+const REF_KEY = "rml_reference";
+const REF_SEED = [
+  { id:1, cat:"Stæði", name:"Venjulegt stæði",      value:"2,5 × 5,0 m", note:"" },
+  { id:2, cat:"Stæði", name:"Hreyfihamlaðir",       value:"3,8 m breitt", note:"" },
+  { id:3, cat:"Gangbrautir", name:"Stærðir",        value:"50×300 · 50×250 · 50×240 · 50×200 · 50×120 cm", note:"" },
+  { id:4, cat:"Línubreidd", name:"Mössun / fræsun", value:"10 · 15 · 20 · 30 cm", note:"" },
+];
+const REF_CATS = ["Stæði","Línubreidd","Gangbrautir","Spíss","Annað"];
+
+function loadRef() {
+  try { const r = JSON.parse(localStorage.getItem(REF_KEY)); if (Array.isArray(r)) return r; } catch {}
+  return REF_SEED;
+}
+
+function ReferenceTable() {
+  const [rows, setRows] = useState(() => loadRef());
+  const [cat, setCat] = useState(REF_CATS[0]);
+  const [name, setName] = useState("");
+  const [value, setValue] = useState("");
+  const [note, setNote] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [q, setQ] = useState("");
+
+  const save = (next) => { setRows(next); localStorage.setItem(REF_KEY, JSON.stringify(next)); };
+  const add = () => {
+    if (!name.trim() || !value.trim()) return;
+    save([...rows, { id:Date.now(), cat, name:name.trim(), value:value.trim(), note:note.trim() }]);
+    setName(""); setValue(""); setNote(""); setAdding(false);
+  };
+  const remove = (id) => save(rows.filter((r) => r.id !== id));
+
+  const ql = q.trim().toLowerCase();
+  const shown = rows.filter((r) => !ql || (r.name+" "+r.value+" "+(r.note||"")+" "+r.cat).toLowerCase().includes(ql));
+  const cats = REF_CATS.filter((k) => shown.some((r) => r.cat === k))
+    .concat([...new Set(shown.map((r) => r.cat))].filter((k) => !REF_CATS.includes(k)));
+
+  return (
+    <div style={{ padding:"4px 0 0" }}>
+      <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Leita…"
+        style={{ ...inputStyle, marginBottom:14, fontFamily:MONO, fontSize:14 }} />
+
+      {shown.length === 0 && <div style={{ color:MUTED, fontSize:14, padding:"16px 0" }}>Ekkert fannst</div>}
+
+      {cats.map((k) => (
+        <div key={k} style={{ marginBottom:18 }}>
+          <div style={{ ...sectionLabel, marginBottom:8 }}>{k}</div>
+          {shown.filter((r) => r.cat === k).map((r) => (
+            <div key={r.id} style={{ display:"flex", alignItems:"baseline", justifyContent:"space-between", gap:12,
+              padding:"9px 0", borderBottom:"1px solid "+RULE }}>
+              <div style={{ minWidth:0 }}>
+                <div style={{ fontSize:15, fontWeight:600, color:INK }}>{r.name}</div>
+                {r.note && <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>{r.note}</div>}
+              </div>
+              <div style={{ display:"flex", alignItems:"baseline", gap:8, flexShrink:0 }}>
+                <span style={{ fontFamily:MONO, fontSize:15, fontWeight:600, color:INK, whiteSpace:"nowrap" }}>{r.value}</span>
+                <button onClick={() => remove(r.id)} style={{ background:"none", border:"none", color:"#c6c9cd", cursor:"pointer", fontSize:15, padding:"0 2px" }}>×</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+
+      {adding ? (
+        <div style={{ background:"#f7f7f8", border:"2px solid "+RULE, borderRadius:8, padding:12, marginTop:6 }}>
+          <div style={{ marginBottom:8 }}><label style={labelStyle}>Flokkur</label>
+            <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+              {REF_CATS.map((k) => (
+                <button key={k} onClick={() => setCat(k)} style={{ background:cat===k?INK:"transparent", color:cat===k?PAPER:MUTED,
+                  border:`2px solid ${cat===k?INK:RULE}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer",
+                  fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{k}</button>
+              ))}
+            </div>
+          </div>
+          <div style={{ marginBottom:8 }}><label style={labelStyle}>Heiti</label>
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="t.d. Hleðslustæði" style={inputStyle} />
+          </div>
+          <div style={{ marginBottom:8 }}><label style={labelStyle}>Gildi</label>
+            <input type="text" value={value} onChange={(e) => setValue(e.target.value)} placeholder="t.d. 2,7 × 5,0 m" style={{ ...inputStyle, fontFamily:MONO }} />
+          </div>
+          <div style={{ marginBottom:10 }}><label style={labelStyle}>Athugasemd (valkvæmt)</label>
+            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.d. alltaf með bláum bakgrunni" style={inputStyle} />
+          </div>
+          <div style={{ display:"flex", gap:8 }}>
+            <button onClick={add} style={btnPrimary}>Bæta við</button>
+            <button onClick={() => setAdding(false)} style={btnSecondary}>Hætta við</button>
+          </div>
+        </div>
+      ) : (
+        <button onClick={() => setAdding(true)} style={{ ...btnSecondary, width:"100%", marginTop:4 }}>+ Bæta við staðli</button>
+      )}
+
+      <div style={{ color:MUTED, fontSize:11, marginTop:14, lineHeight:1.5 }}>
+        Þessi listi er ykkar eigin — staðfestið gildin áður en þau eru notuð.
+      </div>
+    </div>
+  );
+}
+
+// ── Stæðabil / stall spacing calculator ───────────────────────────────────────
+/**
+ * StallLayout — stall spacing for square and angled parking.
+ *
+ * Angled geometry (matches the Graco Angle Calc screen):
+ *   dot spacing along curb   d = w / sin(angle)
+ *   offset                   o = depth / tan(angle)
+ *   stall line length        L = depth / sin(angle)
+ *   for n stalls:            bay = n*d + o
+ *
+ * Drop-in: single file, no deps beyond React.
+ */
+
+const SL_INK = "#16181c";
+const SL_PAPER = "#e9eaec";
+const SL_CARD = "#f7f7f8";
+const SL_RULE = "#c6c9cd";
+const SL_PAINT = "#f2c200";
+const SL_MUTED = "#6b7076";
+
+const sl_mono = "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace";
+const sl_sign = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
+
+const sl_parseNum = (s) => {
+  const v = parseFloat(String(s).replace(",", "."));
+  return Number.isFinite(v) ? v : null;
+};
+const sl_fmt = (n, d = 2) =>
+  n.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sl_rad = (deg) => (deg * Math.PI) / 180;
+
+function StallLayout({ onClose }) {
+  const [bayRaw, setBayRaw] = useState("38,43");
+  const [angleRaw, setAngleRaw] = useState("90");
+  const [mode, setMode] = useState("even"); // even | width
+  const [countRaw, setCountRaw] = useState("15");
+  const [widthRaw, setWidthRaw] = useState("2,5");
+  const [depthRaw, setDepthRaw] = useState("5,0");
+  const [offsetAtStart, setOffsetAtStart] = useState(false);
+  const [markEnds, setMarkEnds] = useState(true);
+  const [placed, setPlaced] = useState([]);
+  const [view, setView] = useState("walk");
+
+  const bay = sl_parseNum(bayRaw);
+  const angle = sl_parseNum(angleRaw);
+  const count = sl_parseNum(countRaw);
+  const width = sl_parseNum(widthRaw);
+  const depth = sl_parseNum(depthRaw);
+  const angled = angle !== null && angle < 89.95;
+
+  const calc = useMemo(() => {
+    if (!(bay > 0) || !(angle > 0 && angle <= 90)) return null;
+    if (!(depth > 0)) return null;
+
+    const s = Math.sin(sl_rad(angle));
+    const c = Math.cos(sl_rad(angle));
+    const offset = angle >= 89.95 ? 0 : depth / Math.tan(sl_rad(angle));
+    const lineLen = depth / s;
+    const run = bay - offset;
+    if (run <= 0) return { error: "The bay is shorter than the offset." };
+
+    let n, d;
+    if (mode === "even") {
+      if (!(count >= 1 && Number.isInteger(count))) return null;
+      n = count;
+      d = run / n;
+    } else {
+      if (!(width > 0)) return null;
+      d = width / s;
+      n = Math.floor(run / d + 1e-9);
+      if (n < 1) return { error: "Not even one stall fits in that bay." };
+    }
+
+    const base = offsetAtStart ? offset : 0;
+    const all = Array.from({ length: n + 1 }, (_, i) => base + i * d);
+    return {
+      n,
+      d,
+      offset,
+      lineLen,
+      run,
+      effWidth: d * s,
+      leftover: run - n * d,
+      offset2m: angled ? 2 * Math.tan(sl_rad(angle)) : null,
+      dots: markEnds ? all : all.slice(1, -1),
+    };
+  }, [bay, angle, mode, count, width, depth, markEnds, angled, offsetAtStart]);
+
+  const dots = calc && !calc.error ? calc.dots : [];
+
+  useEffect(() => {
+    setPlaced(new Array(dots.length).fill(false));
+  }, [dots.length, bay, angle, count, width, depth, markEnds, mode, offsetAtStart]);
+
+  const nextIdx = placed.findIndex((p) => !p);
+  const current = nextIdx === -1 ? dots.length - 1 : nextIdx;
+  const doneCount = placed.filter(Boolean).length;
+
+  const toggle = (i) => setPlaced((p) => p.map((v, j) => (j === i ? !v : v)));
+  const stepBack = () => {
+    const last = placed.lastIndexOf(true);
+    if (last >= 0) toggle(last);
+  };
+  const reset = () => setPlaced(new Array(dots.length).fill(false));
+
+  return (
+    <div
+      style={{
+        background: SL_PAPER,
+        color: SL_INK,
+        minHeight: "100%",
+        fontFamily: sl_sign,
+        padding: "18px 16px 28px",
+      }}
+    >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+        .sl-btn { transition: transform .08s ease, background .15s ease; }
+        .sl-btn:active { transform: translateY(1px); }
+        .sl-row:focus-visible, .sl-btn:focus-visible { outline: 3px solid ${SL_INK}; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { .sl-btn { transition: none; } }
+      `}</style>
+
+      <header style={{ marginBottom: 16, display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+        <div>
+        <div style={sl_eyebrow}>Vegmerkingar · útsetning</div>
+        <h1
+          style={{
+            fontSize: 30,
+            lineHeight: 1,
+            margin: "4px 0 0",
+            fontWeight: 700,
+            letterSpacing: "-0.01em",
+            textTransform: "uppercase",
+          }}
+        >
+          Stæðabil
+        </h1>
+        </div>
+        <button onClick={onClose} style={{ background:"none", border:"none", color:SL_MUTED, fontSize:22, cursor:"pointer", lineHeight:1 }}>×</button>
+      </header>
+
+      <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
+        <SL_Field label="Bay length (m)" value={bayRaw} onChange={setBayRaw} />
+        <SL_Field label="Angle (°)" value={angleRaw} onChange={setAngleRaw} width={92} />
+      </div>
+
+      <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
+        {[90, 60, 45, 40, 30].map((a) => (
+          <button
+            key={a}
+            className="sl-btn"
+            onClick={() => setAngleRaw(String(a))}
+            style={{
+              background: String(a) === angleRaw ? SL_INK : "transparent",
+              color: String(a) === angleRaw ? SL_PAPER : SL_MUTED,
+              border: `2px solid ${String(a) === angleRaw ? SL_INK : SL_RULE}`,
+              borderRadius: 6,
+              padding: "4px 12px",
+              fontFamily: sl_mono,
+              fontSize: 14,
+              cursor: "pointer",
+            }}
+          >
+            {a}°
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+        <SL_Tab active={mode === "even"} onClick={() => setMode("even")}>
+          Fit N stalls
+        </SL_Tab>
+        <SL_Tab active={mode === "width"} onClick={() => setMode("width")}>
+          Fixed width
+        </SL_Tab>
+      </div>
+
+      <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+        {mode === "even" ? (
+          <SL_Field label="Stalls" value={countRaw} onChange={setCountRaw} />
+        ) : (
+          <SL_Field label="Stall width (m)" value={widthRaw} onChange={setWidthRaw} />
+        )}
+        <SL_Field label="Bay depth (m)" value={depthRaw} onChange={setDepthRaw} />
+      </div>
+
+      {angled && (
+        <button
+          className="sl-btn"
+          onClick={() => setOffsetAtStart((v) => !v)}
+          style={{
+            width: "100%",
+            textAlign: "left",
+            background: "transparent",
+            color: SL_INK,
+            border: `2px solid ${SL_RULE}`,
+            borderRadius: 6,
+            padding: "10px 12px",
+            fontFamily: sl_sign,
+            fontSize: 15,
+            fontWeight: 600,
+            letterSpacing: "0.04em",
+            textTransform: "uppercase",
+            cursor: "pointer",
+            marginBottom: 8,
+          }}
+        >
+          {offsetAtStart
+            ? "First dot offset in from the start"
+            : "First dot on the start point"}
+        </button>
+      )}
+
+      <button
+        className="sl-btn"
+        onClick={() => setMarkEnds((v) => !v)}
+        style={{
+          width: "100%",
+          textAlign: "left",
+          background: markEnds ? SL_INK : "transparent",
+          color: markEnds ? SL_PAPER : SL_MUTED,
+          border: `2px solid ${markEnds ? SL_INK : SL_RULE}`,
+          borderRadius: 6,
+          padding: "10px 12px",
+          fontFamily: sl_sign,
+          fontSize: 15,
+          fontWeight: 600,
+          letterSpacing: "0.04em",
+          textTransform: "uppercase",
+          cursor: "pointer",
+          marginBottom: 16,
+        }}
+      >
+        {markEnds ? "Marking both end lines" : "End lines already there"}
+      </button>
+
+      {!calc ? (
+        <p style={{ color: SL_MUTED, fontSize: 15 }}>
+          Fill in bay length, angle, stall length, and either a stall count or a
+          fixed width.
+        </p>
+      ) : calc.error ? (
+        <p style={{ color: SL_INK, fontSize: 15, fontWeight: 600 }}>{calc.error}</p>
+      ) : (
+        <>
+          <div
+            style={{
+              background: SL_CARD,
+              border: `2px solid ${SL_INK}`,
+              borderRadius: 8,
+              padding: "12px 14px",
+              marginBottom: 14,
+            }}
+          >
+            <SL_Stat label="Dot to dot along curb" value={`${sl_fmt(calc.d, 3)} m`} big />
+            <SL_Stat
+              label={mode === "even" ? "True stall width" : "Stalls that fit"}
+              value={
+                mode === "even" ? `${sl_fmt(calc.effWidth, 3)} m` : String(calc.n)
+              }
+            />
+            {angled && (
+              <>
+                <SL_Stat label="Offset" value={`${sl_fmt(calc.offset)} m`} />
+                <SL_Stat label="Stall line length" value={`${sl_fmt(calc.lineLen)} m`} />
+                <SL_Stat
+                  label="Angle set-out: 2,00 m along curb, then"
+                  value={`${sl_fmt(calc.offset2m)} m out`}
+                />
+              </>
+            )}
+            {mode === "width" && calc.leftover > 0.005 && (
+              <SL_Stat label="Left over" value={`${sl_fmt(calc.leftover)} m`} />
+            )}
+          </div>
+
+          <SL_PlanStrip
+            dots={dots}
+            span={calc.n * calc.d + calc.offset}
+            placed={placed}
+            current={current}
+          />
+
+          <div style={{ display: "flex", gap: 8, margin: "16px 0 12px" }}>
+            <SL_Tab active={view === "walk"} onClick={() => setView("walk")}>
+              Walk
+            </SL_Tab>
+            <SL_Tab active={view === "list"} onClick={() => setView("list")}>
+              All dots
+            </SL_Tab>
+            <button
+              className="sl-btn"
+              onClick={reset}
+              style={{
+                marginLeft: "auto",
+                background: "transparent",
+                border: "none",
+                color: SL_MUTED,
+                fontFamily: sl_sign,
+                fontSize: 14,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                cursor: "pointer",
+              }}
+            >
+              Reset
+            </button>
+          </div>
+
+          {view === "walk" ? (
+            <SL_WalkView
+              dots={dots}
+              placed={placed}
+              current={current}
+              doneCount={doneCount}
+              onPlace={() => toggle(current)}
+              onBack={stepBack}
+            />
+          ) : (
+            <SL_ListView dots={dots} placed={placed} onToggle={toggle} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+const sl_eyebrow = {
+  fontSize: 11,
+  letterSpacing: "0.18em",
+  textTransform: "uppercase",
+  color: SL_MUTED,
+  fontWeight: 600,
+};
+
+function SL_Stat({ label, value, big }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "baseline",
+        justifyContent: "space-between",
+        gap: 12,
+        padding: big ? "0 0 8px" : "6px 0 0",
+        borderBottom: big ? `1px solid ${SL_RULE}` : "none",
+      }}
+    >
+      <span style={{ ...sl_eyebrow, fontSize: big ? 11 : 10 }}>{label}</span>
+      <span
+        style={{
+          fontFamily: sl_mono,
+          fontSize: big ? 26 : 16,
+          fontWeight: 600,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function SL_Field({ label, value, onChange, width }) {
+  return (
+    <label style={{ flex: width ? "0 0 auto" : 1, width }}>
+      <span style={{ ...sl_eyebrow, display: "block", marginBottom: 4 }}>{label}</span>
+      <input
+        inputMode="decimal"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          fontFamily: sl_mono,
+          fontSize: 24,
+          fontWeight: 600,
+          color: SL_INK,
+          background: SL_CARD,
+          border: `2px solid ${SL_RULE}`,
+          borderRadius: 6,
+          padding: "8px 10px",
+        }}
+      />
+    </label>
+  );
+}
+
+function SL_Tab({ active, onClick, children }) {
+  return (
+    <button
+      className="sl-btn"
+      onClick={onClick}
+      style={{
+        background: active ? SL_INK : "transparent",
+        color: active ? SL_PAPER : SL_MUTED,
+        border: `2px solid ${active ? SL_INK : SL_RULE}`,
+        borderRadius: 6,
+        padding: "6px 14px",
+        fontFamily: sl_sign,
+        fontSize: 14,
+        fontWeight: 600,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        cursor: "pointer",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SL_PlanStrip({ dots, span, placed, current }) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        height: 46,
+        background: SL_CARD,
+        border: `2px solid ${SL_INK}`,
+        borderRadius: 8,
+        overflow: "hidden",
+      }}
+    >
+      {dots.map((d, i) => {
+        const pct = span > 0 ? (d / span) * 100 : 0;
+        const isCurrent = i === current && !placed[i];
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: `${pct}%`,
+              top: 6,
+              bottom: 6,
+              width: 3,
+              marginLeft: -1.5,
+              background: placed[i] ? SL_PAINT : isCurrent ? SL_INK : SL_RULE,
+              boxShadow: isCurrent ? `0 0 0 3px ${SL_PAINT}` : "none",
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function SL_WalkView({ dots, placed, current, doneCount, onPlace, onBack }) {
+  const target = dots[current];
+  const prev = current > 0 ? dots[current - 1] : null;
+  const allDone = doneCount === dots.length;
+  if (!dots.length) return null;
+
+  return (
+    <div>
+      <div
+        style={{
+          background: allDone ? SL_PAINT : SL_INK,
+          color: allDone ? SL_INK : SL_PAPER,
+          borderRadius: 10,
+          padding: "18px 16px 16px",
+        }}
+      >
+        <div style={{ ...sl_eyebrow, color: "inherit", opacity: 0.75 }}>
+          {allDone
+            ? "All dots placed"
+            : `Dot ${current + 1} of ${dots.length} — walk the wheel to`}
+        </div>
+        <div
+          style={{
+            fontFamily: sl_mono,
+            fontSize: 58,
+            lineHeight: 1,
+            fontWeight: 600,
+            margin: "6px 0 2px",
+            letterSpacing: "-0.02em",
+          }}
+        >
+          {sl_fmt(target)}
+          <span style={{ fontSize: 24, opacity: 0.6 }}> m</span>
+        </div>
+        {prev !== null && (
+          <div style={{ fontFamily: sl_mono, fontSize: 14, opacity: 0.7 }}>
+            {sl_fmt(target - prev)} m from the last dot
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+        <button
+          className="sl-btn"
+          onClick={onBack}
+          disabled={doneCount === 0}
+          style={{
+            flex: "0 0 96px",
+            background: "transparent",
+            border: `2px solid ${SL_RULE}`,
+            borderRadius: 8,
+            padding: "16px 0",
+            color: doneCount === 0 ? SL_RULE : SL_INK,
+            fontFamily: sl_sign,
+            fontSize: 17,
+            fontWeight: 700,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            cursor: doneCount === 0 ? "default" : "pointer",
+          }}
+        >
+          Back
+        </button>
+        <button
+          className="sl-btn"
+          onClick={onPlace}
+          disabled={allDone}
+          style={{
+            flex: 1,
+            background: allDone ? SL_RULE : SL_PAINT,
+            border: `2px solid ${SL_INK}`,
+            borderRadius: 8,
+            padding: "16px 0",
+            color: SL_INK,
+            fontFamily: sl_sign,
+            fontSize: 20,
+            fontWeight: 700,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            cursor: allDone ? "default" : "pointer",
+          }}
+        >
+          Dot placed
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SL_ListView({ dots, placed, onToggle }) {
+  return (
+    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {dots.map((d, i) => (
+        <li key={i}>
+          <button
+            className="sl-btn sl-row"
+            onClick={() => onToggle(i)}
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              background: placed[i] ? SL_PAINT : "transparent",
+              border: "none",
+              borderBottom: `1px solid ${SL_RULE}`,
+              padding: "12px 8px",
+              cursor: "pointer",
+              textAlign: "left",
+            }}
+          >
+            <span style={{ fontFamily: sl_mono, fontSize: 13, color: SL_MUTED, width: 24 }}>
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span
+              style={{
+                fontFamily: sl_mono,
+                fontSize: 24,
+                fontWeight: 600,
+                color: SL_INK,
+                textDecoration: placed[i] ? "line-through" : "none",
+              }}
+            >
+              {sl_fmt(d)} m
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ── Tól panel ─────────────────────────────────────────────────────────────────
+function ToolsPanel({ onClose }) {
+  const [tab, setTab] = useState(() => localStorage.getItem("rml_tooltab") || "ref");
+  const pick = (t) => { setTab(t); localStorage.setItem("rml_tooltab", t); };
+  const tabs = [{ v:"ref", l:"Staðlar" }, { v:"calc", l:"Stæðabil" }];
+  return (
+    <div style={{ background:"#ffffff", border:"2px solid "+RULE, borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding:"14px 16px 0", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+        <div style={{ display:"flex", gap:6 }}>
+          {tabs.map((t) => (
+            <button key={t.v} onClick={() => pick(t.v)} style={{ background:tab===t.v?INK:"transparent", color:tab===t.v?PAPER:MUTED,
+              border:`2px solid ${tab===t.v?INK:RULE}`, borderRadius:6, padding:"6px 14px", fontSize:13, cursor:"pointer",
+              fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{t.l}</button>
+          ))}
+        </div>
+        {tab === "ref" && <button onClick={onClose} style={{ background:"none", border:"none", color:MUTED, fontSize:20, cursor:"pointer" }}>×</button>}
+      </div>
+      {tab === "ref"
+        ? <div style={{ padding:"14px 16px 18px" }}><ReferenceTable /></div>
+        : <StallLayout onClose={onClose} />}
+    </div>
+  );
+}
+
 // ── New Season Modal ──────────────────────────────────────────────────────────
 function NewSeasonModal({ onConfirm, onCancel }) {
   const [entered, setEntered] = useState("");
@@ -1530,23 +2242,23 @@ function NewSeasonModal({ onConfirm, onCancel }) {
   const del = () => { setEntered(entered.slice(0, -1)); setError(false); };
   const keys = [["1","2","3"],["4","5","6"],["7","8","9"],["","0","\u232b"]];
   return (
-    <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.85)", zIndex:200, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Inter', system-ui, sans-serif", padding:16 }}>
-      <div style={{ background:"#161616", border:"1px solid #333", borderRadius:12, padding:24, width:300, textAlign:"center" }}>
-        <div style={{ fontWeight:700, color:"#e0e0e0", fontSize:16, marginBottom:10 }}>🔄 Nýtt tímabil</div>
-        <div style={{ color:"#666", fontSize:13, marginBottom:10, lineHeight:1.5, textAlign:"left" }}>Með því að velja nýtt tímabil hverfa allar skráðar tölur um vinnumagn frá síðasta tímabili. Allar aðrar upplýsingar, svo sem teikningar, tengiliðir og tékklistar haldast óbreyttar.</div>
-        <div style={{ color:"#888", fontSize:12, marginBottom:16 }}>Sláðu inn PIN til að staðfesta</div>
+    <div style={{ position:"fixed", inset:0, background:"rgba(22,24,28,0.45)", zIndex:200, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:SIGN, padding:16 }}>
+      <div style={{ background:"#ffffff", border:"2px solid #c6c9cd", borderRadius:8, padding:24, width:300, textAlign:"center" }}>
+        <div style={{ fontWeight:700, color:"#16181c", fontSize:16, marginBottom:10 }}>🔄 Nýtt tímabil</div>
+        <div style={{ color:"#7b8087", fontSize:13, marginBottom:10, lineHeight:1.5, textAlign:"left" }}>Með því að velja nýtt tímabil hverfa allar skráðar tölur um vinnumagn frá síðasta tímabili. Allar aðrar upplýsingar, svo sem teikningar, tengiliðir og tékklistar haldast óbreyttar.</div>
+        <div style={{ color:"#6b7076", fontSize:12, marginBottom:16 }}>Sláðu inn PIN til að staðfesta</div>
         <div style={{ display:"flex", gap:12, justifyContent:"center", marginBottom:20 }}>
           {Array.from({length: SEASON_PIN.length}, (_, i) => (
-            <div key={i} style={{ width:12, height:12, borderRadius:"50%", background: error ? "#c05050" : i < entered.length ? "#e8f0e8" : "transparent", border:`2px solid ${error ? "#c05050" : i < entered.length ? "#e8f0e8" : "#444"}`, transition:"all 0.15s" }} />
+            <div key={i} style={{ width:12, height:12, borderRadius:"50%", background: error ? "#c05050" : i < entered.length ? "#f2c200" : "transparent", border:`2px solid ${error ? "#c62828" : i < entered.length ? "#f2c200" : "#b8bcc1"}`, transition:"all 0.15s" }} />
           ))}
         </div>
-        {error && <div style={{ color:"#c05050", fontSize:12, marginBottom:10 }}>Rangt PIN</div>}
+        {error && <div style={{ color:"#c62828", fontSize:12, marginBottom:10 }}>Rangt PIN</div>}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:8, marginBottom:14 }}>
           {keys.flat().map((k, i) => (
-            <button key={i} onClick={() => k==="\u232b" ? del() : k ? press(k) : null} style={{ height:52, borderRadius:10, background:k?"#1a1a1a":"transparent", border:k?"1px solid #2a2a2a":"none", color:k==="\u232b"?"#666":"#e0e0e0", fontSize:k==="\u232b"?18:22, fontWeight:600, cursor:k?"pointer":"default" }}>{k}</button>
+            <button key={i} onClick={() => k==="\u232b" ? del() : k ? press(k) : null} style={{ height:52, borderRadius:8, background:k?"#eeeff1":"transparent", border:k?"1px solid #d0d3d7":"none", color:k==="\u232b"?"#7b8087":"#16181c", fontSize:k==="\u232b"?18:22, fontWeight:600, cursor:k?"pointer":"default" }}>{k}</button>
           ))}
         </div>
-        <button onClick={onCancel} style={{ background:"none", border:"1px solid #333", borderRadius:8, color:"#666", fontSize:13, padding:"8px 24px", cursor:"pointer", width:"100%" }}>Hætta við</button>
+        <button onClick={onCancel} style={{ background:"none", border:"2px solid #c6c9cd", borderRadius:8, color:"#7b8087", fontSize:13, padding:"8px 24px", cursor:"pointer", width:"100%" }}>Hætta við</button>
       </div>
     </div>
   );
@@ -1569,6 +2281,7 @@ export default function App() {
   const [showLists, setShowLists] = useState(false);
   const [showPrivate, setShowPrivate] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showTools, setShowTools] = useState(false);
   const [seasonFilter, setSeasonFilter] = useState("all");
   const [groupBy, setGroupBy] = useState(() => localStorage.getItem("rml_groupby") || "subRegion");
   const [openGroups, setOpenGroups] = useState(() => { try { return JSON.parse(localStorage.getItem("rml_opengroups")) || {}; } catch { return {}; } });
@@ -1726,8 +2439,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div style={{ minHeight:"100vh", background:"#0a0a0a", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Inter', system-ui, sans-serif" }}>
-        <div style={{ color:"#444", fontSize:14 }}>Hleður verkefni…</div>
+      <div style={{ minHeight:"100vh", background:"#e9eaec", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:SIGN }}>
+        <div style={{ color:"#a4a9af", fontSize:14 }}>Hleður verkefni…</div>
       </div>
     );
   }
@@ -1737,43 +2450,46 @@ export default function App() {
   }
 
   return (
-    <div style={{ minHeight:"100vh", background:"#0a0a0a", color:"#e0e0e0", fontFamily:"'Inter', system-ui, sans-serif", maxWidth:600, margin:"0 auto", padding:"0 0 40px" }}>
-      <div style={{ padding:"20px 16px 16px", borderBottom:"1px solid #1a1a1a", position:"sticky", top:0, background:"#0a0a0a", zIndex:10 }}>
+    <div style={{ minHeight:"100vh", background:PAPER, color:INK, fontFamily:SIGN, maxWidth:600, margin:"0 auto", padding:"0 0 40px" }}>
+      <style>{"@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');"}</style>
+      <div style={{ padding:"20px 16px 16px", borderBottom:"2px solid "+RULE, position:"sticky", top:0, background:"#e9eaec", zIndex:10 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
           <div>
-            <div style={{ fontWeight:800, fontSize:18, letterSpacing:-0.5 }}>Vegmerkingar</div>
-            <div style={{ color:"#444", fontSize:12 }}>{projects.filter((p) => !p.finished).length} virk · {projects.filter((p) => p.finished).length} lokið</div>
+            <div style={{ fontWeight:700, fontSize:26, letterSpacing:"-0.01em", textTransform:"uppercase", lineHeight:1 }}>Vegmerkingar</div>
+            <div style={{ color:"#a4a9af", fontSize:12 }}>{projects.filter((p) => !p.finished).length} virk · {projects.filter((p) => p.finished).length} lokið</div>
           </div>
           <div style={{ display:"flex", gap:6 }}>
-            <button onClick={() => { setShowQuick(!showQuick); setShowNew(false); }} title="Óvænt verk" style={{ background:showQuick?"#2a2a10":"none", color:showQuick?"#c0a040":"#666", border:`1px solid ${showQuick?"#5a4a10":"#333"}`, borderRadius:20, padding:"8px 14px", fontWeight:700, fontSize:13, cursor:"pointer" }}>⚡</button>
-            <button onClick={() => { setShowNew(!showNew); setShowQuick(false); }} style={{ background:"#e8f0e8", color:"#111", border:"none", borderRadius:20, padding:"8px 18px", fontWeight:700, fontSize:13, cursor:"pointer" }}>{showNew ? "Hætta við" : "+ Verkefni"}</button>
+            <button onClick={() => { setShowQuick(!showQuick); setShowNew(false); }} title="Óvænt verk" style={{ background:showQuick?"#fdf3d0":"none", color:showQuick?"#8a6d00":"#7b8087", border:`2px solid ${showQuick?"#e0c65a":"#c6c9cd"}`, borderRadius:6, padding:"8px 14px", fontWeight:700, fontSize:13, cursor:"pointer" }}>⚡</button>
+            <button onClick={() => { setShowNew(!showNew); setShowQuick(false); }} style={{ background:"#f2c200", color:"#16181c", border:"none", borderRadius:6, padding:"8px 18px", fontWeight:700, fontSize:13, cursor:"pointer" }}>{showNew ? "Hætta við" : "+ Verkefni"}</button>
           </div>
         </div>
         <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Leita að verkefnum…" style={{ ...inputStyle, marginBottom:10 }} />
         <div style={{ display:"flex", gap:6, marginBottom:8 }}>
           {["active","onhold","unplanned","finished","all"].map((f) => (
-            <button key={f} onClick={() => setFilter(f)} style={{ background:filter===f?"#e8f0e8":"none", color:filter===f?"#111":"#666", border:filter===f?"none":"1px solid #222", borderRadius:16, padding:"5px 12px", fontSize:12, cursor:"pointer", fontWeight:filter===f?700:400 }}>
+            <button key={f} onClick={() => setFilter(f)} style={{ background:filter===f?"#f2c200":"none", color:filter===f?"#16181c":"#7b8087", border:filter===f?"none":"1px solid #d8dade", borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:filter===f?700:400 }}>
               {f==="active"?"Virk":f==="onhold"?"Í bið":f==="unplanned"?"⚡":f==="finished"?"Lokið":"Öll"}
             </button>
           ))}
         </div>
         <div style={{ display:"flex", gap:6, marginBottom:8, flexWrap:"wrap" }}>
-          <div onClick={() => setCarFilter("all")} style={{ cursor:"pointer", display:"inline-flex", alignItems:"center", background:carFilter==="all"?"#1a2a3a":"none", border:`1px solid ${carFilter==="all"?"#2a4a6a":"#222"}`, borderRadius:16, padding:"5px 12px" }}>
-            <span style={{ fontSize:12, color:carFilter==="all"?"#6aacf0":"#666", fontWeight:carFilter==="all"?700:400 }}>Allir</span>
+          <div onClick={() => setCarFilter("all")} style={{ cursor:"pointer", display:"inline-flex", alignItems:"center", background:carFilter==="all"?"#e7eefb":"none", border:`2px solid ${carFilter==="all"?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 12px" }}>
+            <span style={{ fontSize:12, color:carFilter==="all"?"#1565c0":"#7b8087", fontWeight:carFilter==="all"?700:400 }}>Allir</span>
           </div>
           {(JSON.parse(localStorage.getItem("rml_cars")||"null")||DEFAULT_CARS).filter(c=>c!=="Óúthlutað").map((c) => (
             <div key={c} onClick={() => setCarFilter(c)}><VehicleBadge name={c} active={carFilter===c} /></div>
           ))}
         </div>
         <div style={{ display:"flex", gap:6, justifyContent:"flex-end", marginBottom:8 }}>
-          <button onClick={() => { setShowLists(!showLists); setShowHours(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showLists?"#1a2a1a":"none", color:showLists?"#4a9a4a":"#555", border:`1px solid ${showLists?"#2a4a2a":"#222"}`, borderRadius:16, padding:"5px 12px", fontSize:12, cursor:"pointer" }}>📋 Listar{listCount>0 && <span style={{ marginLeft:5, background:"#2a4a2a", color:"#4a9a4a", borderRadius:8, padding:"1px 6px", fontSize:10, fontWeight:700 }}>{listCount}</span>}</button>
-          <button onClick={() => { setShowHours(!showHours); setShowLists(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showHours?"#1a2a3a":"none", color:showHours?"#6aacf0":"#555", border:`1px solid ${showHours?"#2a4a6a":"#222"}`, borderRadius:16, padding:"5px 12px", fontSize:12, cursor:"pointer" }}>⏱ {shift ? <span style={{ color:"#4a9a4a", fontWeight:700 }}>Á vakt · {shiftElapsed(shift.rounded)}</span> : "Vinnustundir"}</button>
-          <button onClick={() => { setShowPrivate(!showPrivate); setShowHours(false); setShowLists(false); setShowSettings(false); }} style={{ background:showPrivate?"#2a1a2a":"none", color:showPrivate?"#a06ac0":"#555", border:`1px solid ${showPrivate?"#4a2a5a":"#222"}`, borderRadius:16, padding:"5px 12px", fontSize:12, cursor:"pointer" }}>🎒</button>
-          <button onClick={() => { setShowSettings(!showSettings); setShowPrivate(false); setShowHours(false); setShowLists(false); }} style={{ background:showSettings?"#2a2a1a":"none", color:showSettings?"#c0a040":"#555", border:`1px solid ${showSettings?"#5a4a10":"#222"}`, borderRadius:16, padding:"5px 12px", fontSize:12, cursor:"pointer" }}>⚙️</button>
+          <button onClick={() => { setShowLists(!showLists); setShowTools(false); setShowHours(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showLists?"#eaf3ea":"none", color:showLists?"#2e7d32":"#8b9097", border:`2px solid ${showLists?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>📋 Listar{listCount>0 && <span style={{ marginLeft:5, background:"#cfe3d0", color:"#2e7d32", borderRadius:8, padding:"1px 6px", fontSize:10, fontWeight:700 }}>{listCount}</span>}</button>
+          <button onClick={() => { setShowHours(!showHours); setShowTools(false); setShowLists(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showHours?"#e7eefb":"none", color:showHours?"#1565c0":"#8b9097", border:`2px solid ${showHours?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>⏱ {shift ? <span style={{ color:"#2e7d32", fontWeight:700 }}>Á vakt · {shiftElapsed(shift.rounded)}</span> : "Vinnustundir"}</button>
+          <button onClick={() => { setShowPrivate(!showPrivate); setShowTools(false); setShowHours(false); setShowLists(false); setShowSettings(false); }} style={{ background:showPrivate?"#2a1a2a":"none", color:showPrivate?"#a06ac0":"#8b9097", border:`2px solid ${showPrivate?"#4a2a5a":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>🎒</button>
+          <button onClick={() => { setShowSettings(!showSettings); setShowTools(false); setShowPrivate(false); setShowHours(false); setShowLists(false); }} style={{ background:showSettings?"#2a2a1a":"none", color:showSettings?"#8a6d00":"#8b9097", border:`2px solid ${showSettings?"#e0c65a":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>⚙️</button>
+          <button onClick={() => { setShowTools(!showTools); setShowLists(false); setShowHours(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showTools?"#fdf3d0":"transparent", color:showTools?"#8a6d00":MUTED, border:`2px solid ${showTools?"#e0c65a":RULE}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>🧮 Tól</button>
         </div>
       </div>
 
       <div style={{ padding:"16px 16px 0" }}>
+        {showTools && <ToolsPanel onClose={() => setShowTools(false)} />}
         {showSettings && <SettingsPanel onClose={() => setShowSettings(false)} />}
         {showPrivate && <PrivateChecklist onClose={() => setShowPrivate(false)} />}
         {showHours && <HoursTracker onClose={() => setShowHours(false)} onShiftChange={() => setShift(loadShift())} />}
@@ -1786,9 +2502,9 @@ export default function App() {
         <datalist id="rml-clients">{allClients.map((cl) => <option key={cl} value={cl} />)}</datalist>
 
         {loadState === "failed" && (
-          <div style={{ background:"#2a0f0f", border:"1px solid #5a1a1a", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
-            <div style={{ color:"#c05050", fontSize:13, fontWeight:700, marginBottom:4 }}>⚠ Náði ekki sambandi við skjalið</div>
-            <div style={{ color:"#a08080", fontSize:12, lineHeight:1.5 }}>
+          <div style={{ background:"#fdecea", border:"2px solid #f0b4ae", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
+            <div style={{ color:"#c62828", fontSize:13, fontWeight:700, marginBottom:4 }}>⚠ Náði ekki sambandi við skjalið</div>
+            <div style={{ color:"#8a5a55", fontSize:12, lineHeight:1.5 }}>
               Sýni síðustu vistuðu gögn úr símanum. <b>Ekkert verður vistað</b> fyrr en samband næst — engin hætta á að skrifa yfir.
             </div>
             <button onClick={() => window.location.reload()} style={{ ...btnSecondary, fontSize:12, padding:"6px 14px", marginTop:10 }}>Reyna aftur</button>
@@ -1796,9 +2512,9 @@ export default function App() {
         )}
 
         {loadState === "mismatch" && (
-          <div style={{ background:"#2a2a10", border:"1px solid #5a4a10", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
-            <div style={{ color:"#c0a040", fontSize:13, fontWeight:700, marginBottom:4 }}>⚠ Skjalið er tómt</div>
-            <div style={{ color:"#a09060", fontSize:12, lineHeight:1.5, marginBottom:10 }}>
+          <div style={{ background:"#fdf3d0", border:"2px solid #e0c65a", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
+            <div style={{ color:"#8a6d00", fontSize:13, fontWeight:700, marginBottom:4 }}>⚠ Skjalið er tómt</div>
+            <div style={{ color:"#7a6a3a", fontSize:12, lineHeight:1.5, marginBottom:10 }}>
               Sýni {projects.length} verkefni úr afriti símans. Ekkert vistast fyrr en þú staðfestir.
             </div>
             <button onClick={() => { setLoadState("ok"); }} style={{ ...btnPrimary, fontSize:12, padding:"6px 14px" }}>Endurheimta í skjalið</button>
@@ -1806,7 +2522,7 @@ export default function App() {
         )}
 
         {filtered.length===0 && (
-          <div style={{ textAlign:"center", color:"#444", padding:"40px 20px", fontSize:14 }}>
+          <div style={{ textAlign:"center", color:"#a4a9af", padding:"40px 20px", fontSize:14 }}>
             {search ? "Engin verkefni passa við leitina" : "Engin verkefni hér ennþá"}
           </div>
         )}
@@ -1816,12 +2532,12 @@ export default function App() {
           const activeCount = items.filter((p) => !p.finished && !p.onHold).length;
           return (
             <div key={groupKey} style={{ marginBottom:10 }}>
-              <div onClick={() => toggleGroup(groupKey)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"#131313", border:"1px solid #222", borderRadius:8, padding:"11px 13px", cursor:"pointer" }}>
+              <div onClick={() => toggleGroup(groupKey)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"#131313", border:"2px solid #d8dade", borderRadius:8, padding:"11px 13px", cursor:"pointer" }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
-                  <span style={{ color:"#555", fontSize:12 }}>{isOpen ? "▾" : "▸"}</span>
-                  <span style={{ fontWeight:700, fontSize:14, color:"#e0e0e0", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{groupKey}</span>
+                  <span style={{ color:"#8b9097", fontSize:12 }}>{isOpen ? "▾" : "▸"}</span>
+                  <span style={{ fontWeight:700, fontSize:14, color:"#16181c", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{groupKey}</span>
                 </div>
-                <span style={{ color:"#555", fontSize:11, flexShrink:0 }}>
+                <span style={{ color:"#8b9097", fontSize:11, flexShrink:0 }}>
                   {items.length} verkefni{activeCount>0 && activeCount!==items.length ? ` · ${activeCount} virk` : ""}
                 </span>
               </div>
@@ -1841,22 +2557,22 @@ export default function App() {
           );
         })}
 
-        <div style={{ display:"flex", gap:6, alignItems:"center", marginTop:20, paddingTop:16, borderTop:"1px solid #1a1a1a", flexWrap:"wrap" }}>
-          <span style={{ color:"#444", fontSize:11, marginRight:2 }}>Flokka eftir:</span>
+        <div style={{ display:"flex", gap:6, alignItems:"center", marginTop:20, paddingTop:16, borderTop:"1px solid #dcdee1", flexWrap:"wrap" }}>
+          <span style={{ color:"#a4a9af", fontSize:11, marginRight:2 }}>Flokka eftir:</span>
           {["subRegion","assignedTo","client"].map((g) => (
-            <button key={g} onClick={() => setGroupByPersist(g)} style={{ background:groupBy===g?"#1a2a3a":"none", color:groupBy===g?"#6aacf0":"#666", border:`1px solid ${groupBy===g?"#2a4a6a":"#222"}`, borderRadius:16, padding:"5px 10px", fontSize:11, cursor:"pointer", fontWeight:groupBy===g?700:400 }}>{GROUP_LABELS[g]}</button>
+            <button key={g} onClick={() => setGroupByPersist(g)} style={{ background:groupBy===g?"#e7eefb":"none", color:groupBy===g?"#1565c0":"#7b8087", border:`2px solid ${groupBy===g?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 10px", fontSize:11, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:groupBy===g?700:400 }}>{GROUP_LABELS[g]}</button>
           ))}
         </div>
         <div style={{ display:"flex", gap:6, marginTop:10, flexWrap:"wrap" }}>
           {[{val:"all",label:"Öll"},{val:"seasonal",label:"🔄 Árleg"},{val:"oneoff",label:"1️⃣ Einstök"}].map((f) => (
-            <button key={f.val} onClick={() => setSeasonFilter(f.val)} style={{ background:seasonFilter===f.val?"#e8f0e8":"none", color:seasonFilter===f.val?"#111":"#666", border:seasonFilter===f.val?"none":"1px solid #222", borderRadius:16, padding:"5px 10px", fontSize:11, cursor:"pointer", fontWeight:seasonFilter===f.val?700:400 }}>{f.label}</button>
+            <button key={f.val} onClick={() => setSeasonFilter(f.val)} style={{ background:seasonFilter===f.val?"#f2c200":"none", color:seasonFilter===f.val?"#16181c":"#7b8087", border:seasonFilter===f.val?"none":"1px solid #d8dade", borderRadius:6, padding:"5px 10px", fontSize:11, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:seasonFilter===f.val?700:400 }}>{f.label}</button>
           ))}
-          <button onClick={backupProjects} style={{ marginLeft:"auto", background:"none", border:"1px solid #222", borderRadius:16, padding:"5px 10px", fontSize:11, color:"#555", cursor:"pointer" }}>💾 Backup</button>
-          <label style={{ background:"none", border:"1px solid #222", borderRadius:16, padding:"5px 10px", fontSize:11, color:"#555", cursor:"pointer" }}>
+          <button onClick={backupProjects} style={{ marginLeft:"auto", background:"none", border:"2px solid #d8dade", borderRadius:6, padding:"5px 10px", fontSize:11, color:"#8b9097", cursor:"pointer" }}>💾 Backup</button>
+          <label style={{ background:"none", border:"2px solid #d8dade", borderRadius:6, padding:"5px 10px", fontSize:11, color:"#8b9097", cursor:"pointer" }}>
             ↥ Endurheimta
             <input type="file" accept="application/json,.json" onChange={restoreProjects} style={{ display:"none" }} />
           </label>
-          <button onClick={() => setShowNewSeason(true)} style={{ background:"#1a2a1a", border:"1px solid #2a4a2a", borderRadius:16, padding:"5px 10px", fontSize:11, color:"#4a9a4a", cursor:"pointer" }}>🔄 Nýtt tímabil</button>
+          <button onClick={() => setShowNewSeason(true)} style={{ background:"#eaf3ea", border:"2px solid #b9d6ba", borderRadius:6, padding:"5px 10px", fontSize:11, color:"#2e7d32", cursor:"pointer" }}>🔄 Nýtt tímabil</button>
         </div>
       </div>
     </div>
