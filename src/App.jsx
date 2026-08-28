@@ -2251,7 +2251,7 @@ function NewSeasonModal({ onConfirm, onCancel }) {
   return (
     <div style={{ position:"fixed", inset:0, background:"rgba(22,24,28,0.45)", zIndex:200, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:SIGN, padding:16 }}>
       <div style={{ background:"#ffffff", border:"2px solid #c6c9cd", borderRadius:8, padding:24, width:300, textAlign:"center" }}>
-        <div style={{ fontWeight:700, color:"#16181c", fontSize:16, marginBottom:10 }}>Nýtt tímabil</div>
+        <div style={{ fontWeight:700, color:"#c62828", fontSize:18, marginBottom:10, fontFamily:SIGN, letterSpacing:"0.04em", textTransform:"uppercase" }}>Nýtt tímabil</div>
         <div style={{ color:"#7b8087", fontSize:13, marginBottom:10, lineHeight:1.5, textAlign:"left" }}>Með því að velja nýtt tímabil hverfa allar skráðar tölur um vinnumagn frá síðasta tímabili. Allar aðrar upplýsingar, svo sem teikningar, tengiliðir og tékklistar haldast óbreyttar.</div>
         <div style={{ color:"#6b7076", fontSize:12, marginBottom:16 }}>Sláðu inn PIN til að staðfesta</div>
         <div style={{ display:"flex", gap:12, justifyContent:"center", marginBottom:20 }}>
@@ -2486,7 +2486,7 @@ export default function App() {
             <div key={c} onClick={() => setCarFilter(c)}><VehicleBadge name={c} active={carFilter===c} /></div>
           ))}
         </div>
-        <div style={{ display:"flex", gap:6, justifyContent:"flex-end", marginBottom:8 }}>
+        <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:8 }}>
           <button onClick={() => { setShowLists(!showLists); setShowTools(false); setShowHours(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showLists?"#eaf3ea":"none", color:showLists?"#2e7d32":"#8b9097", border:`2px solid ${showLists?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Listar{listCount>0 && <span style={{ marginLeft:5, background:"#cfe3d0", color:"#2e7d32", borderRadius:8, padding:"1px 6px", fontSize:10, fontWeight:700 }}>{listCount}</span>}</button>
           <button onClick={() => { setShowHours(!showHours); setShowTools(false); setShowLists(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showHours?"#e7eefb":"none", color:showHours?"#1565c0":"#8b9097", border:`2px solid ${showHours?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{shift ? <span style={{ color:"#2e7d32", fontWeight:700 }}>Á vakt · {shiftElapsed(shift.rounded)}</span> : "Vinnustundir"}</button>
           <button onClick={() => { setShowPrivate(!showPrivate); setShowTools(false); setShowHours(false); setShowLists(false); setShowSettings(false); }} style={{ background:showPrivate?"#2a1a2a":"none", color:showPrivate?"#a06ac0":"#8b9097", border:`2px solid ${showPrivate?"#4a2a5a":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Minn listi</button>
@@ -2539,12 +2539,12 @@ export default function App() {
           const activeCount = items.filter((p) => !p.finished && !p.onHold).length;
           return (
             <div key={groupKey} style={{ marginBottom:10 }}>
-              <div onClick={() => toggleGroup(groupKey)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"#131313", border:"2px solid #d8dade", borderRadius:8, padding:"11px 13px", cursor:"pointer" }}>
+              <div onClick={() => toggleGroup(groupKey)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"#dfe1e4", border:"2px solid "+RULE, borderRadius:6, padding:"11px 13px", cursor:"pointer" }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
                   <span style={{ color:"#8b9097", fontSize:12 }}>{isOpen ? "▾" : "▸"}</span>
-                  <span style={{ fontWeight:700, fontSize:14, color:"#16181c", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{groupKey}</span>
+                  <span style={{ fontWeight:700, fontSize:15, color:INK, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", fontFamily:SIGN, letterSpacing:"0.04em", textTransform:"uppercase" }}>{groupKey}</span>
                 </div>
-                <span style={{ color:"#8b9097", fontSize:11, flexShrink:0 }}>
+                <span style={{ color:MUTED, fontSize:11, flexShrink:0, fontFamily:SIGN, letterSpacing:"0.06em", textTransform:"uppercase" }}>
                   {items.length} verkefni{activeCount>0 && activeCount!==items.length ? ` · ${activeCount} virk` : ""}
                 </span>
               </div>
@@ -2579,7 +2579,7 @@ export default function App() {
             Endurheimta
             <input type="file" accept="application/json,.json" onChange={restoreProjects} style={{ display:"none" }} />
           </label>
-          <button onClick={() => setShowNewSeason(true)} style={{ background:"#eaf3ea", border:"2px solid #b9d6ba", borderRadius:6, padding:"5px 10px", fontSize:11, color:"#2e7d32", cursor:"pointer" }}>Nýtt tímabil</button>
+          <button onClick={() => setShowNewSeason(true)} style={{ background:"#fdecea", border:"2px solid #f0b4ae", borderRadius:6, padding:"5px 10px", fontSize:11, color:"#c62828", cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Nýtt tímabil</button>
         </div>
       </div>
     </div>
