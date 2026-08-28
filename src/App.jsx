@@ -883,7 +883,7 @@ function HoursTracker({ onClose, onShiftChange }) {
 
 // ── Private Checklist ─────────────────────────────────────────────────────────
 const DEFAULT_ITEMS = ["Hleðslutæki", "Powerbank", "Bætiefni", "Nærföt", "Snyrtitaska", "Sundföt", "Heyrnartól", "Nesti"];
-function PrivateChecklist({ onClose }) {
+function PrivateChecklist({ onClose, bare }) {
   const [items, setItems] = useState(() => { try { const saved = localStorage.getItem("rml_private_checklist"); return saved ? JSON.parse(saved) : DEFAULT_ITEMS.map((label, i) => ({ id:i, label, done:false })); } catch { return DEFAULT_ITEMS.map((label, i) => ({ id:i, label, done:false })); } });
   const [newItem, setNewItem] = useState("");
   const save = (updated) => { setItems(updated); localStorage.setItem("rml_private_checklist", JSON.stringify(updated)); };
@@ -893,15 +893,15 @@ function PrivateChecklist({ onClose }) {
   const reset = () => save(items.map((i) => ({...i, done:false})));
   const doneCount = items.filter((i) => i.done).length;
   return (
-    <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
-      <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-        <div style={{ fontWeight:700, fontSize:15 }}>Minn listi <span style={{ color:"#8b9097", fontSize:12, fontWeight:400 }}>{doneCount}/{items.length}</span></div>
+    <div style={bare ? {} : { background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding: bare ? "0 0 8px" : "14px 16px", borderBottom: bare ? "none" : "1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+        <div style={{ ...sectionLabel, marginBottom:0 }}>{doneCount}/{items.length} pakkað</div>
         <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-          {doneCount > 0 && <button onClick={reset} style={{ background:"none", border:"none", color:"#8b9097", fontSize:12, cursor:"pointer" }}>Núllstilla</button>}
-          <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
+          {doneCount > 0 && <button onClick={reset} style={{ background:"none", border:"none", color:MUTED, fontSize:11, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Núllstilla</button>}
+          {!bare && <button onClick={onClose} style={{ background:"none", border:"none", color:MUTED, fontSize:18, cursor:"pointer" }}>×</button>}
         </div>
       </div>
-      <div style={{ padding:"14px 16px" }}>
+      <div style={{ padding: bare ? 0 : "14px 16px" }}>
         {items.map((item) => (
           <div key={item.id} style={{ display:"flex", alignItems:"center", gap:10, background:item.done?"#eaf3ea":"#f7f7f8", border:`2px solid ${item.done?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"9px 12px", marginBottom:6 }}>
             <div onClick={() => toggle(item.id)} style={{ width:18, height:18, borderRadius:4, flexShrink:0, cursor:"pointer", border:`2px solid ${item.done?"#2e7d32":"#b8bcc1"}`, background:item.done?"#2e7d32":"transparent", display:"flex", alignItems:"center", justifyContent:"center" }}>{item.done && <span style={{ color:"#2e7d32", fontSize:12 }}>✓</span>}</div>
@@ -954,7 +954,7 @@ function listsBadgeCount() {
   return lists.length;
 }
 
-function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
+function ListsView({ projects, carFilter, onClose, onStartWork, onChange, bare }) {
   const savedCars = JSON.parse(localStorage.getItem("rml_cars")||"null") || DEFAULT_CARS;
   const [store, setStore] = useState(() => loadLists());
   const [openId, setOpenId] = useState(null);
@@ -979,12 +979,14 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
   // ---------- INDEX ----------
   if (!current) {
     return (
-      <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
-        <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ fontWeight:700, fontSize:15 }}>Listar</div>
-          <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
-        </div>
-        <div style={{ padding:"14px 16px" }}>
+      <div style={bare ? {} : { background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+        {!bare && (
+          <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+            <div style={{ fontWeight:700, fontSize:15 }}>Listar</div>
+            <button onClick={onClose} style={{ background:"none", border:"none", color:MUTED, fontSize:18, cursor:"pointer" }}>×</button>
+          </div>
+        )}
+        <div style={{ padding: bare ? 0 : "14px 16px" }}>
           <div style={{ display:"flex", gap:6, marginBottom:14 }}>
             <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key==="Enter" && addList()} placeholder="Nýr listi… t.d. Vestfirðir" style={{ ...inputStyle, flex:1, fontSize:13 }} />
             <button onClick={addList} style={{ ...btnPrimary, padding:"8px 14px" }}>+</button>
@@ -1040,8 +1042,8 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
   const toggleTick = (label) => updateList(current.id, { ticked: { ...current.ticked, [label]: !current.ticked[label] } });
 
   return (
-    <div style={{ background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
-      <div style={{ padding:"14px 16px", borderBottom:"1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
+    <div style={bare ? {} : { background:"#ffffff", border:"2px solid #d0d3d7", borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding: bare ? "0 0 10px" : "14px 16px", borderBottom: bare ? "none" : "1px solid #dcdee1", display:"flex", justifyContent:"space-between", alignItems:"center", gap:8 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
           <button onClick={() => setOpenId(null)} style={{ background:"none", border:"none", color:"#6b7076", fontSize:13, cursor:"pointer", padding:0, flexShrink:0 }}>←</button>
           <input value={current.name} onChange={(e) => updateList(current.id, { name:e.target.value })}
@@ -1049,11 +1051,11 @@ function ListsView({ projects, carFilter, onClose, onStartWork, onChange }) {
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:10, flexShrink:0 }}>
           <button onClick={() => removeList(current.id)} style={{ background:"none", border:"none", color:"#b3261e", fontSize:11, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Eyða</button>
-          <button onClick={onClose} style={{ background:"none", border:"none", color:"#8b9097", fontSize:18, cursor:"pointer" }}>×</button>
+          {!bare && <button onClick={onClose} style={{ background:"none", border:"none", color:MUTED, fontSize:18, cursor:"pointer" }}>×</button>}
         </div>
       </div>
 
-      <div style={{ padding:"14px 16px" }}>
+      <div style={{ padding: bare ? 0 : "14px 16px" }}>
         {towns.length > 0 && <div style={{ color:"#8b9097", fontSize:12, marginBottom:12 }}>{towns.join(" → ")}</div>}
 
         <div style={{ marginBottom:12 }}>
@@ -2208,6 +2210,32 @@ function SL_ListView({ dots, placed, onToggle }) {
   );
 }
 
+// ── Listar panel ──────────────────────────────────────────────────────────────
+function ListsPanel({ projects, carFilter, onClose, onStartWork, onChange }) {
+  const [tab, setTab] = useState(() => localStorage.getItem("rml_listtab") || "work");
+  const pick = (t) => { setTab(t); localStorage.setItem("rml_listtab", t); };
+  const tabs = [{ v:"work", l:"Verk" }, { v:"mine", l:"Minn listi" }];
+  return (
+    <div style={{ background:"#ffffff", border:"2px solid "+RULE, borderRadius:8, marginBottom:16, overflow:"hidden" }}>
+      <div style={{ padding:"14px 16px 0", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+        <div style={{ display:"flex", gap:6 }}>
+          {tabs.map((t) => (
+            <button key={t.v} onClick={() => pick(t.v)} style={{ background:tab===t.v?INK:"transparent", color:tab===t.v?PAPER:MUTED,
+              border:`2px solid ${tab===t.v?INK:RULE}`, borderRadius:6, padding:"6px 14px", fontSize:13, cursor:"pointer",
+              fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{t.l}</button>
+          ))}
+        </div>
+        <button onClick={onClose} style={{ background:"none", border:"none", color:MUTED, fontSize:20, cursor:"pointer" }}>×</button>
+      </div>
+      <div style={{ padding:"14px 16px 18px" }}>
+        {tab === "work"
+          ? <ListsView bare projects={projects} carFilter={carFilter} onStartWork={onStartWork} onChange={onChange} onClose={onClose} />
+          : <PrivateChecklist bare onClose={onClose} />}
+      </div>
+    </div>
+  );
+}
+
 // ── Tól panel ─────────────────────────────────────────────────────────────────
 function ToolsPanel({ onClose }) {
   const [tab, setTab] = useState(() => localStorage.getItem("rml_tooltab") || "ref");
@@ -2286,7 +2314,6 @@ export default function App() {
   const [workMode, setWorkMode] = useState(() => localStorage.getItem("rml_workmode") || null);
   const [showHours, setShowHours] = useState(false);
   const [showLists, setShowLists] = useState(false);
-  const [showPrivate, setShowPrivate] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showTools, setShowTools] = useState(false);
   const [seasonFilter, setSeasonFilter] = useState("all");
@@ -2487,20 +2514,18 @@ export default function App() {
           ))}
         </div>
         <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:8 }}>
-          <button onClick={() => { setShowLists(!showLists); setShowTools(false); setShowHours(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showLists?"#eaf3ea":"none", color:showLists?"#2e7d32":"#8b9097", border:`2px solid ${showLists?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Listar{listCount>0 && <span style={{ marginLeft:5, background:"#cfe3d0", color:"#2e7d32", borderRadius:8, padding:"1px 6px", fontSize:10, fontWeight:700 }}>{listCount}</span>}</button>
-          <button onClick={() => { setShowHours(!showHours); setShowTools(false); setShowLists(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showHours?"#e7eefb":"none", color:showHours?"#1565c0":"#8b9097", border:`2px solid ${showHours?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{shift ? <span style={{ color:"#2e7d32", fontWeight:700 }}>Á vakt · {shiftElapsed(shift.rounded)}</span> : "Vinnustundir"}</button>
-          <button onClick={() => { setShowPrivate(!showPrivate); setShowTools(false); setShowHours(false); setShowLists(false); setShowSettings(false); }} style={{ background:showPrivate?"#2a1a2a":"none", color:showPrivate?"#a06ac0":"#8b9097", border:`2px solid ${showPrivate?"#4a2a5a":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Minn listi</button>
-          <button onClick={() => { setShowSettings(!showSettings); setShowTools(false); setShowPrivate(false); setShowHours(false); setShowLists(false); }} style={{ background:showSettings?"#2a2a1a":"none", color:showSettings?"#8a6d00":"#8b9097", border:`2px solid ${showSettings?"#e0c65a":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Stillingar</button>
-          <button onClick={() => { setShowTools(!showTools); setShowLists(false); setShowHours(false); setShowPrivate(false); setShowSettings(false); }} style={{ background:showTools?"#fdf3d0":"transparent", color:showTools?"#8a6d00":MUTED, border:`2px solid ${showTools?"#e0c65a":RULE}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Tól</button>
+          <button onClick={() => { setShowLists(!showLists); setShowTools(false); setShowHours(false); setShowSettings(false); }} style={{ background:showLists?"#eaf3ea":"none", color:showLists?"#2e7d32":"#8b9097", border:`2px solid ${showLists?"#b9d6ba":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Listar{listCount>0 && <span style={{ marginLeft:5, background:"#cfe3d0", color:"#2e7d32", borderRadius:8, padding:"1px 6px", fontSize:10, fontWeight:700 }}>{listCount}</span>}</button>
+          <button onClick={() => { setShowHours(!showHours); setShowTools(false); setShowLists(false); setShowSettings(false); }} style={{ background:showHours?"#e7eefb":"none", color:showHours?"#1565c0":"#8b9097", border:`2px solid ${showHours?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>{shift ? <span style={{ color:"#2e7d32", fontWeight:700 }}>Á vakt · {shiftElapsed(shift.rounded)}</span> : "Tímar"}</button>
+          <button onClick={() => { setShowSettings(!showSettings); setShowTools(false); setShowHours(false); setShowLists(false); }} style={{ background:showSettings?"#fdf3d0":"transparent", color:showSettings?"#8a6d00":MUTED, border:`2px solid ${showSettings?"#e0c65a":RULE}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Stillingar</button>
+          <button onClick={() => { setShowTools(!showTools); setShowLists(false); setShowHours(false); setShowSettings(false); }} style={{ background:showTools?"#fdf3d0":"transparent", color:showTools?"#8a6d00":MUTED, border:`2px solid ${showTools?"#e0c65a":RULE}`, borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase" }}>Tól</button>
         </div>
       </div>
 
       <div style={{ padding:"16px 16px 0" }}>
         {showTools && <ToolsPanel onClose={() => setShowTools(false)} />}
         {showSettings && <SettingsPanel onClose={() => setShowSettings(false)} />}
-        {showPrivate && <PrivateChecklist onClose={() => setShowPrivate(false)} />}
         {showHours && <HoursTracker onClose={() => setShowHours(false)} onShiftChange={() => setShift(loadShift())} />}
-        {showLists && <ListsView projects={projects} carFilter={carFilter}
+        {showLists && <ListsPanel projects={projects} carFilter={carFilter}
           onChange={() => setListCount(listsBadgeCount())}
           onClose={() => setShowLists(false)}
           onStartWork={(id) => { localStorage.setItem("rml_workmode", String(id)); setWorkMode(String(id)); }} />}
