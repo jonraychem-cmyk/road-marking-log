@@ -176,12 +176,14 @@ const initialProjects = [];  // no demo data — real projects only
 // ── Sync badge ────────────────────────────────────────────────────────────────
 function SyncBadge({ status }) {
   if (!status) return null;
-  const isError = status.startsWith("error");
-  const isOk = status === "ok";
-  const bg = isOk ? "#0f1a0f" : isError ? "#2a0f0f" : "#1a2a3a";
-  const color = isOk ? "#4a9a4a" : isError ? "#c05050" : "#6aacf0";
-  const text = isOk ? "Skráð" : isError ? "Villa" : "Sendi…";
-  return <span style={{ background:bg, color, borderRadius:4, padding:"2px 8px", fontSize:11, marginLeft:8 }}>{text}</span>;
+  const S = {
+    ok:      { bg:"#eaf3ea", fg:"#2e7d32", text:"Skráð" },
+    queued:  { bg:"#fdf3d0", fg:"#8a6d00", text:"Vistað í síma" },
+    syncing: { bg:"#e7eefb", fg:"#1565c0", text:"Sendi…" },
+    error:   { bg:"#fdecea", fg:"#c62828", text:"Villa" },
+  }[status.startsWith("error") ? "error" : status] || { bg:"#e7eefb", fg:"#1565c0", text:"Sendi…" };
+  return <span style={{ background:S.bg, color:S.fg, borderRadius:4, padding:"2px 8px", fontSize:11, marginLeft:8,
+    fontFamily:SIGN, fontWeight:600, letterSpacing:"0.04em", textTransform:"uppercase" }}>{S.text}</span>;
 }
 
 // ── Notes ─────────────────────────────────────────────────────────────────────
@@ -552,7 +554,7 @@ function CommentsSection({ project }) {
     const now = new Date().toLocaleString("en-GB", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
     setComments((prev) => [...prev, { timestamp:now, name:name.trim(), message:message.trim() }]);
     setMessage("");
-    await postComment([now, String(project.id), name.trim(), message.trim()]).catch(console.error);
+    enqueue("comment", [now, String(project.id), name.trim(), message.trim()]);
     setPosting(false);
   };
   return (
@@ -612,8 +614,8 @@ function LocationLog({ location, project, onUpdate, onDelete, hideName }) {
     const now = new Date();
     const timestamp = now.toLocaleString("en-GB", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
     const row = [timestamp, project.name, project.region + (project.subRegion ? " > " + project.subRegion : ""), carsOf(project).join(" / "), location.name, item.type, item.label, item.meters || item.quantity || "", item.size || ""];
-    appendToSheet(row).catch(console.error);
-    setSyncStatus("ok");
+    enqueue("log", row);
+    setSyncStatus(navigator.onLine ? "ok" : "queued");
     setTimeout(() => setSyncStatus(null), 3000);
   }, [location, project, onUpdate]);
 
@@ -766,11 +768,126 @@ function SettingsPanel({ onClose }) {
 
 // ── Hours ─────────────────────────────────────────────────────────────────────
 const MIRROR_KEY = "rml_projects_mirror";
-function saveMirror(projects) {
-  try { localStorage.setItem(MIRROR_KEY, JSON.stringify({ at:new Date().toISOString(), projects })); } catch {}
+// dirty = this phone has project changes the sheet hasn't confirmed yet.
+// stamp identifies a version, so a slow save can't mark a newer edit as clean.
+function saveMirror(projects, dirty = false, stamp = Date.now()) {
+  try { localStorage.setItem(MIRROR_KEY, JSON.stringify({ at:new Date().toISOString(), projects, dirty, stamp })); } catch {}
 }
 function loadMirror() {
   try { return JSON.parse(localStorage.getItem(MIRROR_KEY)) || null; } catch { return null; }
+}
+
+// ── Outbox: everything is saved on the phone first, then sent ─────────────────
+// Logs, hours and comments queue here in order. If there is no signal (a
+// basement, a tunnel) they wait and are retried automatically. Nothing is
+// dropped because a request failed.
+const OUTBOX_KEY = "rml_outbox";
+function loadOutbox() { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY)) || []; } catch { return []; } }
+function saveOutbox(q) { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(q)); } catch {} }
+
+const outboxListeners = new Set();
+function notifyOutbox() { outboxListeners.forEach((f) => { try { f(); } catch {} }); }
+
+const SENDERS = {
+  log:     (row) => appendToSheet(row),
+  hours:   (row) => appendHoursToSheet(row),
+  comment: (row) => postComment(row),
+};
+
+function enqueue(kind, row) {
+  const q = loadOutbox();
+  q.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), kind, row, at: new Date().toISOString() });
+  saveOutbox(q);
+  notifyOutbox();
+  flushOutbox();
+}
+
+let flushingOutbox = false;
+async function flushOutbox() {
+  if (flushingOutbox) return;
+  flushingOutbox = true;
+  try {
+    for (;;) {
+      const q = loadOutbox();
+      if (!q.length) break;
+      const item = q[0];
+      const send = SENDERS[item.kind];
+      if (!send) {                                   // unknown kind — drop it rather than block the queue
+        saveOutbox(loadOutbox().filter((x) => x.id !== item.id));
+        continue;
+      }
+      try { await send(item.row); }
+      catch { break; }                               // no signal — keep it, try again later
+      saveOutbox(loadOutbox().filter((x) => x.id !== item.id));
+      notifyOutbox();
+    }
+  } finally {
+    flushingOutbox = false;
+    notifyOutbox();
+  }
+}
+
+let flushingProjects = false;
+async function flushProjects() {
+  if (flushingProjects) return;
+  flushingProjects = true;
+  try {
+    // Keep sending until the sheet has the newest version. If an edit lands
+    // while a send is in progress, loop and send that too instead of skipping it.
+    for (let i = 0; i < 5; i++) {
+      const m = loadMirror();
+      if (!m || !m.dirty) break;
+      try { await saveProjectsToSheet(m.projects || []); }
+      catch { break; }                                   // no signal — stays dirty, retried later
+      const now = loadMirror();
+      if (now && now.stamp === m.stamp) { saveMirror(m.projects || [], false, m.stamp); break; }
+    }
+  } finally {
+    flushingProjects = false;
+    notifyOutbox();
+  }
+}
+
+function syncAll() { flushOutbox(); flushProjects(); }
+
+function pendingState() {
+  return {
+    queued: loadOutbox().length,
+    projectsDirty: !!loadMirror()?.dirty,
+    online: typeof navigator === "undefined" ? true : navigator.onLine,
+  };
+}
+function usePending() {
+  const [s, setS] = useState(() => pendingState());
+  useEffect(() => {
+    const f = () => setS(pendingState());
+    outboxListeners.add(f);
+    window.addEventListener("online", f);
+    window.addEventListener("offline", f);
+    const t = setInterval(f, 5000);
+    return () => { outboxListeners.delete(f); window.removeEventListener("online", f); window.removeEventListener("offline", f); clearInterval(t); };
+  }, []);
+  return s;
+}
+
+function PendingBadge({ compact }) {
+  const { queued, projectsDirty, online } = usePending();
+  if (!queued && !projectsDirty && online) return null;
+  // Short on purpose — it has to fit beside the project name in work mode.
+  let text;
+  if (queued) text = compact ? `${queued} bíða` : `${queued} ${queued === 1 ? "skráning bíður" : "skráningar bíða"}`;
+  else if (projectsDirty) text = "Óvistað";
+  else text = "Án sambands";
+  return (
+    <button onClick={syncAll} title="Reyna að senda núna"
+      style={{ display:"inline-flex", alignItems:"center", gap:6, marginTop: compact ? 2 : 6,
+        background:"#fdf3d0", border:"2px solid #e0c65a", borderRadius:6, color:"#8a6d00",
+        padding:"3px 8px", fontSize:11, cursor:"pointer", fontFamily:SIGN, fontWeight:600,
+        letterSpacing:"0.04em", textTransform:"uppercase", whiteSpace:"nowrap" }}>
+      <span style={{ width:7, height:7, borderRadius:"50%", background: online ? "#c08a00" : "#c62828", flexShrink:0 }} />
+      {text}{!online && (queued || projectsDirty) && !compact ? " · geymt í síma" : ""}
+    </button>
+  );
 }
 
 const SHIFT_KEY = "rml_shift";
@@ -827,7 +944,7 @@ function HoursTracker({ onClose, onShiftChange }) {
     setLog(nextLog);
     localStorage.setItem(HOURSLOG_KEY, JSON.stringify(nextLog.slice(-20)));
     setSyncing(true);
-    appendHoursToSheet([entry.date, entry.name, entry.clockIn, entry.clockOut, entry.hours, fullNote]).catch(console.error);
+    enqueue("hours", [entry.date, entry.name, entry.clockIn, entry.clockOut, entry.hours, fullNote]);
     setTimeout(() => { setSyncing(false); setSynced(true); }, 1000);
     setClockedIn(null); setBreaks(0); setNote("");
     clearShift();
@@ -1148,6 +1265,7 @@ function WorkMode({ project, onUpdate, onExit }) {
           <div style={{ minWidth:0 }}>
             <div style={{ fontWeight:800, fontSize:16, letterSpacing:-0.3, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{project.name}</div>
             <div style={{ color:"#a4a9af", fontSize:11 }}>Í vinnslu · {carsLabel(project)}</div>
+            <PendingBadge compact />
           </div>
           {!project.finished && (
             <button onClick={() => onUpdate({ ...project, finished:true })} style={{ background:"#dfeddf", color:"#2e7d32", border:"2px solid #a5c9a7", borderRadius:6, padding:"6px 12px", fontSize:12, cursor:"pointer", marginLeft:"auto", flexShrink:0 }}>✓ Lokið</button>
@@ -2326,7 +2444,8 @@ export default function App() {
   const [authed, setAuthed] = useState(() => localStorage.getItem("rml_auth") === "1");
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [loadState, setLoadState] = useState("loading"); // loading | ok | failed | mismatch
+  const [loadState, setLoadState] = useState("loading"); // loading | ok | offline | failed | mismatch
+  const [reloadTick, setReloadTick] = useState(0);
   const [userEmptied, setUserEmptied] = useState(false);  // true only after an explicit delete
   const [showNew, setShowNew] = useState(false);
   const [showQuick, setShowQuick] = useState(false);
@@ -2351,6 +2470,14 @@ export default function App() {
     loadProjectsFromSheet()
       .then((data) => {
         if (!Array.isArray(data)) throw new Error("bad payload");
+        const local = loadMirror();
+        if (local?.dirty) {
+          // This phone has changes the sheet never received (e.g. logged in a
+          // basement). Never let the older sheet overwrite them — send them instead.
+          setProjects((local.projects || []).map(ensureLocations));
+          setLoadState("ok");
+          return;
+        }
         if (data.length > 0) {
           const clean = data.map(ensureLocations);
           setProjects(clean);
@@ -2370,20 +2497,47 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Load failed. Show whatever we last had locally, but never write back.
+        // No signal. If this phone has its own copy, keep working from it —
+        // changes are kept on the phone and sent when signal returns.
+        // With no copy at all there is nothing safe to show or save.
         const mirror = loadMirror();
-        setProjects(mirror?.projects || []);
-        setLoadState("failed");
+        if (mirror && Array.isArray(mirror.projects) && (mirror.projects.length || mirror.dirty)) {
+          setProjects(mirror.projects.map(ensureLocations));
+          setLoadState("offline");
+        } else {
+          setProjects([]);
+          setLoadState("failed");
+        }
       })
       .finally(() => setLoading(false));
-  }, [authed]);
+  }, [authed, reloadTick]);
+
+  // Send anything waiting: on start, when signal returns, when the app is reopened, and every 30 s.
+  useEffect(() => {
+    if (!authed) return;
+    // Wait until the load has decided whether the phone or the sheet is newer.
+    // Sending earlier would mark the phone "clean" while a stale load is still
+    // in flight, and that load would then overwrite unsent work.
+    if (loadState === "loading") return;
+    syncAll();
+    const onOnline = () => {
+      syncAll();
+      if (loadState === "failed") setReloadTick((t) => t + 1);   // never loaded at all — try again
+      if (loadState === "offline") setLoadState("ok");
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") syncAll(); };
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
+    const t = setInterval(syncAll, 30000);
+    return () => { window.removeEventListener("online", onOnline); document.removeEventListener("visibilitychange", onVisible); clearInterval(t); };
+  }, [authed, loadState]);
 
   useEffect(() => {
     if (loading || !authed) return;
-    if (loadState !== "ok") return;        // never write back after a failed/ambiguous load
-    if (projects.length === 0 && !userEmptied) return;  // empty only saves after a deliberate delete
-    saveMirror(projects);
-    saveProjectsToSheet(projects).catch(console.error);
+    if (loadState !== "ok" && loadState !== "offline") return;   // never write back after a failed/ambiguous load
+    if (projects.length === 0 && !userEmptied) return;          // empty only saves after a deliberate delete
+    saveMirror(projects, true);   // on the phone first, marked unsent
+    flushProjects();              // then to the sheet; stays marked until it lands
   }, [projects, loading, authed, loadState, userEmptied]);
 
   const addProject = (p) => { setUserEmptied(false); setProjects((prev) => [p,...prev]); setShowNew(false); };
@@ -2513,6 +2667,7 @@ export default function App() {
           <div>
             <div style={{ fontWeight:700, fontSize:26, letterSpacing:"-0.01em", textTransform:"uppercase", lineHeight:1 }}>Vegmerkingar</div>
             <div style={{ color:"#a4a9af", fontSize:12 }}>{projects.filter((p) => !p.finished).length} virk · {projects.filter((p) => p.finished).length} lokið</div>
+            <PendingBadge />
           </div>
           <div style={{ display:"flex", gap:6 }}>
             <button onClick={() => { setShowQuick(!showQuick); setShowNew(false); }} title="Óvænt verk" style={{ background:showQuick?"#fdf3d0":"none", color:showQuick?"#8a6d00":"#7b8087", border:`2px solid ${showQuick?"#e0c65a":"#c6c9cd"}`, borderRadius:6, padding:"8px 14px", fontWeight:700, fontSize:13, cursor:"pointer" }}>Óvænt</button>
@@ -2555,11 +2710,20 @@ export default function App() {
         {showNew && <NewProjectForm onAdd={addProject} onCancel={() => setShowNew(false)} />}
         <datalist id="rml-clients">{allClients.map((cl) => <option key={cl} value={cl} />)}</datalist>
 
+        {loadState === "offline" && (
+          <div style={{ background:"#fdf3d0", border:"2px solid #e0c65a", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
+            <div style={{ color:"#8a6d00", fontSize:13, fontWeight:700, marginBottom:4, fontFamily:SIGN, letterSpacing:"0.04em", textTransform:"uppercase" }}>Ekkert samband</div>
+            <div style={{ color:"#6b5a20", fontSize:12, lineHeight:1.5 }}>
+              Unnið úr afriti símans. Allt sem þú skráir vistast í símanum og sendist sjálfkrafa þegar samband næst.
+            </div>
+          </div>
+        )}
+
         {loadState === "failed" && (
           <div style={{ background:"#fdecea", border:"2px solid #f0b4ae", borderRadius:8, padding:"12px 14px", marginBottom:14 }}>
             <div style={{ color:"#c62828", fontSize:13, fontWeight:700, marginBottom:4 }}>Náði ekki sambandi við skjalið</div>
             <div style={{ color:"#8a5a55", fontSize:12, lineHeight:1.5 }}>
-              Sýni síðustu vistuðu gögn úr símanum. <b>Ekkert verður vistað</b> fyrr en samband næst — engin hætta á að skrifa yfir.
+              Engin gögn eru til í þessum síma ennþá. Reyndu aftur þegar samband er komið — engu verður skrifað yfir.
             </div>
             <button onClick={() => window.location.reload()} style={{ ...btnSecondary, fontSize:12, padding:"6px 14px", marginTop:10 }}>Reyna aftur</button>
           </div>
