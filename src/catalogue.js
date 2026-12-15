@@ -97,4 +97,4 @@ export const CATALOGUE = [
 
 export const DEFAULT_REGULARS = ["hl10", "name:Bílastæðalínur með formerkingu", "Gl10", "hm10", "gl30", "blgr", "blfe", "grgr", "grfe", "hjst", "rafb", "or51", "or52", "or53", "TLFX100108", "EFTL10466"];
 
-export const GROUP_ORDER = ["Línur","Litir","Stencil","Premark","Mössun","Þjónusta","Annað"];
+export const GROUP_ORDER = ["Línur","Litir","Stencil","Gangbrautir","Premark","Mössun","Þjónusta","Annað"];

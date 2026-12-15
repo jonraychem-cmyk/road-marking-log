@@ -80,7 +80,7 @@ with sync_playwright() as p:
     # 3. Fleiri → group → star an item → it becomes a regular
     open_picker()
     pg.get_by_role("button", name="Fleiri… ∨").click()
-    pg.get_by_role("button", name="Mössun 13 ∨").click()
+    pg.get_by_role("button", name="Mössun 12 ∨").click()
     row = pg.locator("div", has=pg.get_by_role("button", name="Akgreinaör")).last
     row.get_by_role("button", name="☆").click(); pg.wait_for_timeout(200)
     pg.get_by_role("button", name="Hætta við").click()
@@ -93,6 +93,8 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Fleiri… ∨").click()
     pg.get_by_role("button", name=re.compile(r"^Annað \d")).click()
     check("legacy: own custom type kept under Annað", pg.get_by_role("button", name="Línumálun gamla").count() > 0)
+    pg.get_by_role("button", name=re.compile(r"^Gangbrautir \d")).click()
+    check("Gangbrautir category holds painted, mössun and premark", all(pg.get_by_text(t).count() > 0 for t in ["Gangbrautir", "Gangbraut 50×100"]) and pg.locator("text=tgbr").count() > 0)
     pg.get_by_role("button", name=re.compile(r"^Línur \d")).click()
     pg.get_by_role("button", name=re.compile(r"^Formerking")).first.click()
     pg.get_by_placeholder("t.d. 150").fill("40")
@@ -122,7 +124,7 @@ with sync_playwright() as p:
     pg.locator("button[title=\"Taka af algengum\"]").first.click()
     pg.get_by_placeholder("Leita… nafn eða vörunúmer").fill("")
     check("Siggi's unstar applies to Siggi", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() == 0)
-    pg.locator("button", has_text="Skipta").first.click()
+    pg.locator("button", has_text="👤").first.click()
     pg.get_by_placeholder("Nýtt nafn").fill("Jón"); pg.get_by_role("button", name="Bæta við").first.click(); pg.wait_for_timeout(200)
     check("Jón keeps his own stars", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() > 0)
     pg.get_by_role("button", name="Hætta við").click()

@@ -407,13 +407,16 @@ function TriangleMode({ onDone, onCancel, label="Þríhyrningar" }) {
 const REGULARS_KEY = "rml_regulars";
 const UNIT_LABEL = { m:"m", stk:"stk", m2:"m²" };
 const keyOf = (it) => it.code || "name:" + it.name;
+// Picker category. Gangbrautir get their own, whatever the method (málun, mössun, premark).
+const catOf = (it) => /^gangbraut/i.test(it.name) || it.code === "tgbr" ? "Gangbrautir" : it.group;
 const METHOD_LABEL = { "Stencil":"málun", "Línur":"málun", "Litir":"málun", "Premark":"premark", "Mössun":"mössun" };
 const AMBIGUOUS = new Set(Object.entries(CATALOGUE.reduce((m, i) => { m[i.name] = (m[i.name] || 0) + 1; return m; }, {}))
   .filter(([, n]) => n > 1).map(([name]) => name));
 // Painting is the default. Premark and mössun are always labelled, since they are
 // different products and prices; painted items only when the same name exists twice.
 const methodTag = (it) =>
-  it.group === "Premark" || it.group === "Mössun" ? METHOD_LABEL[it.group]
+  catOf(it) === "Gangbrautir" ? METHOD_LABEL[it.group]
+  : it.group === "Premark" || it.group === "Mössun" ? METHOD_LABEL[it.group]
   : AMBIGUOUS.has(it.name) ? METHOD_LABEL[it.group] : null;
 // Favourites are kept per person, so a shared phone works too. The first person
 // on a phone inherits the stars saved before names existed.
@@ -574,7 +577,7 @@ function WorkItemForm({ onAdd, onCancel }) {
   // ── picker ──
   const ql = q.trim().toLowerCase();
   const results = ql ? all.filter((i) => (i.name + " " + (i.catalogueName || "") + " " + (i.code || "") + " " + i.group).toLowerCase().includes(ql)) : null;
-  const groups = GROUP_ORDER.filter((g) => all.some((i) => i.group === g));
+  const groups = GROUP_ORDER.filter((g) => all.some((i) => catOf(i) === g));
 
   return (
     <div style={{ background:"#ffffff", border:"2px solid "+RULE, borderRadius:8, padding:14, marginTop:8 }}>
@@ -589,9 +592,9 @@ function WorkItemForm({ onAdd, onCancel }) {
       ) : (
         <div>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-            <div style={{ ...sectionLabel, margin:0 }}>Algengt{person ? " · " + person : ""}</div>
+            <div style={{ ...sectionLabel, margin:0 }}>Algengt</div>
             <button onClick={() => setShowPeople(!showPeople)} style={{ background:"none", border:"2px solid "+RULE, borderRadius:6, padding:"3px 9px",
-              fontSize:12, color:MUTED, cursor:"pointer" }}>{person ? "Skipta ∨" : "Hver ert þú? ∨"}</button>
+              fontSize:12, color:MUTED, cursor:"pointer" }}>{person ? "👤 " + person + " ∨" : "Hver ert þú? ∨"}</button>
           </div>
           {showPeople && (
             <div style={{ background:"#f7f7f8", border:"2px solid "+RULE, borderRadius:6, padding:8, marginBottom:10 }}>
@@ -608,7 +611,7 @@ function WorkItemForm({ onAdd, onCancel }) {
               </div>
             </div>
           )}
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:12 }}>
+          <div style={{ display:"grid", gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)", gap:6, marginBottom:12 }}>
             {regs.map((it) => (
               <button key={keyOf(it)} onClick={() => pick(it)} style={{ textAlign:"left", background:"#f7f7f8", border:"2px solid "+RULE,
                 borderRadius:6, padding:"9px 10px", cursor:"pointer", minHeight:52 }}>
@@ -631,9 +634,9 @@ function WorkItemForm({ onAdd, onCancel }) {
               <button onClick={() => setOpenGroup(openGroup === g ? null : g)} style={{ width:"100%", display:"flex", justifyContent:"space-between",
                 background:"#eeeff1", border:"2px solid "+RULE, borderRadius:6, padding:"9px 12px", cursor:"pointer",
                 fontFamily:SIGN, fontWeight:700, fontSize:14, letterSpacing:"0.04em", textTransform:"uppercase", color:INK }}>
-                <span>{g}</span><span style={{ color:MUTED }}>{all.filter((i) => i.group === g).length} {openGroup === g ? "∧" : "∨"}</span>
+                <span>{g}</span><span style={{ color:MUTED }}>{all.filter((i) => catOf(i) === g).length} {openGroup === g ? "∧" : "∨"}</span>
               </button>
-              {openGroup === g && all.filter((i) => i.group === g).map((it) =>
+              {openGroup === g && all.filter((i) => catOf(i) === g).map((it) =>
                 <PickRow key={keyOf(it)} it={it} isRegular={isReg(it)} onPick={pick} onStar={toggleRegular} />)}
             </div>
           ))}
