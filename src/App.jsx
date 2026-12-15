@@ -416,7 +416,22 @@ const methodTag = (it) =>
   it.group === "Premark" || it.group === "Mössun" ? METHOD_LABEL[it.group]
   : AMBIGUOUS.has(it.name) ? METHOD_LABEL[it.group] : null;
 function loadRegulars() {
-  try { const r = JSON.parse(localStorage.getItem(REGULARS_KEY)); if (Array.isArray(r)) return r; } catch {}
+  // Defaults added in later versions also reach phones that already saved their own list.
+  const SEEN_KEY = "rml_regulars_seen";
+  try {
+    const r = JSON.parse(localStorage.getItem(REGULARS_KEY));
+    if (Array.isArray(r)) {
+      let seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "null");
+      if (!Array.isArray(seen)) seen = DEFAULT_REGULARS.filter((k) => k !== "name:Bílastæðalínur með formerkingu");
+      const out = [...r];
+      DEFAULT_REGULARS.forEach((k, i) => {
+        if (!seen.includes(k) && !out.includes(k)) out.splice(Math.min(i, out.length), 0, k);
+      });
+      localStorage.setItem(SEEN_KEY, JSON.stringify(DEFAULT_REGULARS));
+      if (out.length !== r.length) localStorage.setItem(REGULARS_KEY, JSON.stringify(out));
+      return out;
+    }
+  } catch {}
   return DEFAULT_REGULARS;
 }
 // Work types the crew used before the catalogue, plus any added in Stillingar.
