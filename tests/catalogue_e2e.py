@@ -1,3 +1,4 @@
+import re
 """Catalogue picker: regulars, search, groups, stars, counters, Annað, and
 vörunúmer + unit landing at the end of each Log row."""
 import json, sys
@@ -92,7 +93,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Fleiri… ∨").click()
     pg.get_by_role("button", name="Án vörunúmers 5 ∨").click()
     check("legacy: own custom type kept", pg.get_by_role("button", name="Línumálun gamla").count() > 0)
-    pg.get_by_role("button", name="Formerking").first.click()
+    pg.get_by_role("button", name=re.compile(r"^Formerking")).first.click()
     pg.get_by_placeholder("t.d. 150").fill("40")
     pg.get_by_role("button", name="Bæta við").click(); pg.wait_for_timeout(700)
     r = logs()[-1]

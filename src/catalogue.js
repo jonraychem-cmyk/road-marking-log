@@ -22,7 +22,7 @@ export const CATALOGUE = [
   {"code": null,"name": "Gangbraut 50×100","group": "Premark","unit": "stk"},
   {"code": "EFTL10911","name": "Hjólastólamerki","group": "Premark","unit": "stk"},
   {"code": "EFTL10710","name": "Rafhleðslumerki 1900×840","group": "Premark","unit": "stk"},
-  {"code": "EFTL10681","name": "Strætómerki rautt og gullt","group": "Premark","unit": "stk"},
+  {"code": "EFTL10681","name": "Strætómerki rautt og gult","group": "Premark","unit": "stk"},
   {"code": "EFTL10800","name": "Vörubílamerki","group": "Premark","unit": "stk"},
   {"code": "TLFX10711","name": "BUS merki","group": "Premark","unit": "stk"},
   {"code": "EFTL11229","name": "Rafhleðslumerki 890×838","group": "Premark","unit": "stk"},
