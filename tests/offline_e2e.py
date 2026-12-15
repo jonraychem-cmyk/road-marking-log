@@ -46,7 +46,7 @@ with sync_playwright() as p:
     ctx.add_init_script("""
       if (!sessionStorage.getItem('seeded')) {
         localStorage.clear();
-        localStorage.setItem('rml_auth','1'); localStorage.setItem('rml_fav_person','Test');
+        localStorage.setItem('rml_auth','1'); localStorage.setItem('rml_undo_ms','0'); localStorage.setItem('rml_fav_person','Test');
         localStorage.setItem('rml_workmode','111');
         sessionStorage.setItem('seeded','1');
       }
@@ -57,7 +57,7 @@ with sync_playwright() as p:
 
     # ── 1. Normal, with signal ────────────────────────────────────────────────
     page.goto(URL); page.wait_for_timeout(1200)
-    check("opens in work mode", page.get_by_text("Í vinnslu").count() > 0)
+    check("opens in work mode", page.get_by_text("Í dag").count() > 0)
     log_meters(page, 120)
     page.wait_for_timeout(800)
     logs = [x for x in state["posts"] if x.get("type") == "log"]
@@ -81,12 +81,11 @@ with sync_playwright() as p:
 
     # ── 3. App reloads while still underground ────────────────────────────────
     page.reload(); page.wait_for_timeout(1500)
-    check("reload without signal: app still opens (not blank)", page.get_by_text("Í vinnslu").count() > 0)
+    check("reload without signal: app still opens (not blank)", page.get_by_text("Í dag").count() > 0)
     check("reload without signal: still 2 waiting", len(ls(page, "rml_outbox") or []) == 2)
-    page.get_by_text("Skráning").first.click() if page.get_by_text("3 skráningar").count() == 0 else None
     page.wait_for_timeout(300)
     check("reload without signal: all 3 entries still in project",
-          page.get_by_text("3 skráningar").count() > 0)
+          page.get_by_text("Allar skráningar (3)").count() > 0)
     log_meters(page, 15)     # keep working after reload
     check("reload without signal: can still log (3 waiting)", len(ls(page, "rml_outbox") or []) == 3)
 
@@ -95,7 +94,7 @@ with sync_playwright() as p:
     state["signal"] = True
     page.reload(); page.wait_for_timeout(2500)
     check("signal back: stale sheet did NOT overwrite phone",
-          page.get_by_text("4 skráningar").count() > 0)
+          page.get_by_text("Allar skráningar (4)").count() > 0)
     logs = [x for x in state["posts"] if x.get("type") == "log"]
     check("signal back: all 4 logs reached sheet", len(logs) == 4,
           f"{len(logs)} logs")

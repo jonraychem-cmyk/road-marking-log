@@ -35,7 +35,7 @@ with sync_playwright() as p:
     ctx.add_init_script("""
       if (!sessionStorage.getItem('seeded')) {
         localStorage.clear();
-        localStorage.setItem('rml_auth','1');
+        localStorage.setItem('rml_auth','1'); localStorage.setItem('rml_undo_ms','0');
         localStorage.setItem('rml_workmode','211');
         localStorage.setItem('rml_worktypes', JSON.stringify(['Bílastæðalínur','Línumálun gamla']));
         sessionStorage.setItem('seeded','1');
