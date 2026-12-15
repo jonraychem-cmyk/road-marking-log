@@ -48,6 +48,12 @@ with sync_playwright() as p:
 
     open_picker = lambda: (pg.get_by_role("button", name="+ Skrá vinnu").first.click(), pg.wait_for_timeout(200))
 
+    # 0. First open asks who you are; "Seinna" skips for now
+    open_picker()
+    check("first open shows setup", pg.get_by_text("Hvað gerir þú mest?").count() > 0)
+    pg.get_by_role("button", name="Seinna").click(); pg.wait_for_timeout(100)
+    pg.get_by_role("button", name="Hætta við").click()
+
     # 1. Regulars show, Bílastæðalínur logs hl10 in metres
     open_picker()
     for name in ["Bílastæðalínur", "Gular línur 10 cm", "Blár bakgrunnur heilmálun", "Hjólastólamerki", "Þríhyrningar"]:
@@ -114,19 +120,22 @@ with sync_playwright() as p:
     r = logs()[-1]
     check("gangbraut needs a size, then logs size + count", r[6] == "Gangbraut 50×260: 3 stk" and r[8] == "50×260" and r[7] == 3, str(r[5:]))
 
-    # 4c. Favourites per person
+    # 4c. Favourites per person, set up through the first-time screen
+    new_person = lambda name, roles: (pg.locator("button", has_text=re.compile("Hver ert|👤")).first.click(),
+        pg.get_by_role("button", name="+ Nýr starfsmaður").click(), pg.get_by_placeholder("t.d. Jón").fill(name),
+        [pg.get_by_role("button", name=r).click() for r in roles], pg.get_by_role("button", name="Klárt").click(), pg.wait_for_timeout(200))
+    tile = lambda n: pg.get_by_role("button", name=re.compile("^" + n)).count() > 0
     open_picker()
-    pg.locator("button", has_text=re.compile("Hver ert|Skipta")).first.click()
-    pg.get_by_placeholder("Nýtt nafn").fill("Siggi"); pg.get_by_role("button", name="Bæta við").first.click(); pg.wait_for_timeout(200)
-    check("Siggi inherits phone's stars", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() > 0)
-    pg.get_by_role("button", name=re.compile("^Bílastæðalínur.*hl10")).count()
+    new_person("Siggi", [])
+    check("Siggi (no role) inherits phone's stars", tile("Akgreinaör"))
     pg.get_by_placeholder("Leita… nafn eða vörunúmer").fill("tor54")
     pg.locator("button[title=\"Taka af algengum\"]").first.click()
     pg.get_by_placeholder("Leita… nafn eða vörunúmer").fill("")
-    check("Siggi's unstar applies to Siggi", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() == 0)
-    pg.locator("button", has_text="👤").first.click()
-    pg.get_by_placeholder("Nýtt nafn").fill("Jón"); pg.get_by_role("button", name="Bæta við").first.click(); pg.wait_for_timeout(200)
-    check("Jón keeps his own stars", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() > 0)
+    check("Siggi's unstar applies to Siggi", not tile("Akgreinaör"))
+    new_person("Jón", ["Mössun", "Premark"])
+    check("Jón's tiles come from his roles", tile("10 cm línur") and tile("Akgreinaör") and tile("Hjólastólamerki") and not tile("Gulir kantar"))
+    pg.locator("button", has_text="👤").first.click(); pg.get_by_role("button", name="Siggi", exact=True).click(); pg.wait_for_timeout(200)
+    check("switching back to Siggi restores his tiles", tile("Gulir kantar") and not tile("Akgreinaör"))
     pg.get_by_role("button", name="Hætta við").click()
 
     # 5. Annað

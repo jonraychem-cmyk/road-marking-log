@@ -1,6 +1,6 @@
 // v3 — Icelandic translation, fold work items, projectType fix
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { CATALOGUE, DEFAULT_REGULARS, GROUP_ORDER } from "./catalogue.js";
+import { CATALOGUE, DEFAULT_REGULARS, GROUP_ORDER, ROLE_PRESETS } from "./catalogue.js";
 
 // ── PIN Lock ──────────────────────────────────────────────────────────────────
 const CORRECT_PIN = "180583";
@@ -480,17 +480,28 @@ function PickRow({ it, isRegular, onPick, onStar, showGroup }) {
   );
 }
 
+let setupSkipped = false; // "Seinna" holds until the app is reopened
 function WorkItemForm({ onAdd, onCancel }) {
   const [person, setPersonState] = useState(() => localStorage.getItem("rml_fav_person") || localStorage.getItem("rml_name") || "");
   const [people, setPeople] = useState(() => { const p = loadPeople(); return person0(p); });
   const [regulars, setRegulars] = useState(() => loadRegulars(localStorage.getItem("rml_fav_person") || localStorage.getItem("rml_name") || ""));
   const [showPeople, setShowPeople] = useState(false);
-  const [newPerson, setNewPerson] = useState("");
   const setPerson = (p) => {
     p = p.trim(); if (!p) return;
     const list = people.includes(p) ? people : [...people, p];
     try { localStorage.setItem("rml_fav_person", p); localStorage.setItem("rml_fav_people", JSON.stringify(list)); } catch {}
-    setPeople(list); setPersonState(p); setRegulars(loadRegulars(p)); setShowPeople(false); setNewPerson("");
+    setPeople(list); setPersonState(p); setRegulars(loadRegulars(p)); setShowPeople(false);
+  };
+  // First-time setup: name + what they mostly do. Shown until a name is chosen on this phone.
+  const [setup, setSetup] = useState(() => (!person && !setupSkipped) ? { name:"", roles:[] } : null);
+  const finishSetup = () => {
+    const name = setup.name.trim(); if (!name) return;
+    if (setup.roles.length) {
+      const keys = [...new Set(ROLE_PRESETS.filter((r) => setup.roles.includes(r.label)).flatMap((r) => r.keys))];
+      try { localStorage.setItem(regKey(name), JSON.stringify(keys)); localStorage.setItem("rml_regulars_seen:" + name, JSON.stringify(DEFAULT_REGULARS)); } catch {}
+    }
+    if (!localStorage.getItem("rml_name")) try { localStorage.setItem("rml_name", name); } catch {}
+    setPerson(name); setSetup(null);
   };
   const [picked, setPicked] = useState(null);
   const [showAll, setShowAll] = useState(false);
@@ -574,6 +585,32 @@ function WorkItemForm({ onAdd, onCancel }) {
     );
   }
 
+  // ── first-time setup ──
+  if (setup) {
+    const toggleRole = (l) => setSetup({ ...setup, roles: setup.roles.includes(l) ? setup.roles.filter((x) => x !== l) : [...setup.roles, l] });
+    return (
+      <div style={{ background:"#ffffff", border:"2px solid "+RULE, borderRadius:8, padding:16, marginTop:8 }}>
+        <div style={{ fontSize:18, fontWeight:700, color:INK, fontFamily:SIGN, letterSpacing:"0.02em", marginBottom:12 }}>Hver ert þú?</div>
+        <label style={labelStyle}>Nafn</label>
+        <input type="text" value={setup.name} onChange={(e) => setSetup({ ...setup, name:e.target.value })} placeholder="t.d. Jón"
+          autoFocus style={{ ...inputStyle, marginBottom:14 }} />
+        <label style={labelStyle}>Hvað gerir þú mest?</label>
+        <div style={{ display:"grid", gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)", gap:6, marginBottom:6 }}>
+          {ROLE_PRESETS.map((r) => {
+            const on = setup.roles.includes(r.label);
+            return <button key={r.label} onClick={() => toggleRole(r.label)} style={{ padding:"14px 10px", borderRadius:6, cursor:"pointer", fontSize:15, fontWeight:700,
+              textAlign:"left", background: on ? "#f2c200" : "#f7f7f8", border:"2px solid " + (on ? "#c9a100" : RULE), color:INK }}>{on ? "✓ " : ""}{r.label}</button>;
+          })}
+        </div>
+        <div style={{ fontSize:12, color:MUTED, marginBottom:14 }}>Veldu eitt eða fleira. Þú getur alltaf breytt með ☆.</div>
+        <div style={{ display:"flex", gap:8 }}>
+          <button onClick={finishSetup} disabled={!setup.name.trim()} style={{ ...btnPrimary, flex:1, padding:"12px", opacity: setup.name.trim() ? 1 : 0.5 }}>Klárt</button>
+          <button onClick={() => { setupSkipped = true; setSetup(null); }} style={btnSecondary}>{person ? "Til baka" : "Seinna"}</button>
+        </div>
+      </div>
+    );
+  }
+
   // ── picker ──
   const ql = q.trim().toLowerCase();
   const results = ql ? all.filter((i) => (i.name + " " + (i.catalogueName || "") + " " + (i.code || "") + " " + i.group).toLowerCase().includes(ql)) : null;
@@ -604,11 +641,7 @@ function WorkItemForm({ onAdd, onCancel }) {
                     background: p === person ? "#f2c200" : "#fff", border:"2px solid " + (p === person ? "#c9a100" : RULE), color:INK, fontWeight:600 }}>{p}</button>
                 ))}
               </div>
-              <div style={{ display:"flex", gap:6 }}>
-                <input type="text" value={newPerson} onChange={(e) => setNewPerson(e.target.value)} onKeyDown={(e) => e.key === "Enter" && setPerson(newPerson)}
-                  placeholder="Nýtt nafn" style={{ ...inputStyle, flex:1 }} />
-                <button onClick={() => setPerson(newPerson)} style={btnSecondary}>Bæta við</button>
-              </div>
+              <button onClick={() => { setShowPeople(false); setSetup({ name:"", roles:[] }); }} style={{ ...btnSecondary, width:"100%" }}>+ Nýr starfsmaður</button>
             </div>
           )}
           <div style={{ display:"grid", gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)", gap:6, marginBottom:12 }}>

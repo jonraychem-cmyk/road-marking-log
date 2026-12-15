@@ -98,3 +98,11 @@ export const CATALOGUE = [
 export const DEFAULT_REGULARS = ["hl10", "name:Bílastæðalínur með formerkingu", "Gl10", "hm10", "gl30", "blgr", "blfe", "grgr", "grfe", "hjst", "rafb", "or51", "or52", "or53", "TLFX100108", "EFTL10466"];
 
 export const GROUP_ORDER = ["Línur","Litir","Stenslar","Gangbrautir","Premark","Mössun","Þjónusta","Annað"];
+
+// First-time setup: "Hvað gerir þú mest?" — each choice fills the person's tiles.
+export const ROLE_PRESETS = [
+  { label: "Línur og stenslar", keys: ["hl10", "name:Bílastæðalínur með formerkingu", "name:Formerking", "hm10", "name:Skott", "hjst", "rafb", "or51", "or52", "or53", "name:Gangbraut"] },
+  { label: "Litir og gular línur", keys: ["blgr", "blfe", "grgr", "grfe", "Gl10", "gl20", "gl30"] },
+  { label: "Premark", keys: ["TLFX100108", "EFTL10466", "EFTL10911", "EFTL10710", "TLFX10710", "EFTL10711", "name:Gangbraut 50×50"] },
+  { label: "Mössun", keys: ["thl10", "thl20", "thl50", "tgbr", "tor51", "tor52", "tor54"] },
+];

@@ -46,7 +46,7 @@ with sync_playwright() as p:
     ctx.add_init_script("""
       if (!sessionStorage.getItem('seeded')) {
         localStorage.clear();
-        localStorage.setItem('rml_auth','1');
+        localStorage.setItem('rml_auth','1'); localStorage.setItem('rml_fav_person','Test');
         localStorage.setItem('rml_workmode','111');
         sessionStorage.setItem('seeded','1');
       }
