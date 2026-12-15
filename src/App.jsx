@@ -82,7 +82,7 @@ const ZEBRA_SIZES = ["50x300","50x250","50x240","50x200","50x120","Sérsniðið"
 const THERMO_MODES = ["Mössun","Fræsun"];
 const THERMO_KINDS = ["Línur","Gangbraut","Ör","Beygjuör"];
 const THERMO_THICKNESS = ["10cm","15cm","20cm","30cm"];
-const METER_TYPES = ["Bílastæðalínur","Bílastæðalínur + formerking","Miðlínur","Kantlínur","Gular línur","Gulur kantur","Skott","Formerking","Línur","Hvítar línur","Hvítar línur + formerking","Gul lína","Gular línur"];
+const METER_TYPES = ["Bílastæðalínur","Bílastæðalínur með formerkingu","Bílastæðalínur + formerking","Miðlínur","Kantlínur","Gular línur","Gulur kantur","Skott","Formerking","Línur","Hvítar línur","Hvítar línur + formerking","Gul lína","Gular línur"];
 const PIECE_TYPES = ["Blár ferningur","Blár bakgrunnur","Grænn bakgrunnur","Grænn ferningur"];
 const STENCIL_NAMES = ["Fatlaður","Rafhleðsla","Ör","BUS","Rúta","Göngukall","Hjólhýsi","Hjól","Annað"];
 const DEFAULT_WORK_TYPES = ["Bílastæðalínur","Bílastæðalínur + formerking","Gular línur","Gulur kantur","Miðlínur","Kantlínur","Skott",...PIECE_TYPES,"Stencil","Gangbraut","Þríhyrningar","Ferningar 50x50","Formerking",...THERMO_MODES,"Annað"];
@@ -424,7 +424,7 @@ function loadRegulars() {
 function legacyItems() {
   let custom = [];
   try { custom = (JSON.parse(localStorage.getItem("rml_worktypes")) || []).filter((t) => !DEFAULT_WORK_TYPES.includes(t)); } catch {}
-  return [...new Set(["Formerking", "Skott", "Kantlínur", ...custom])]
+  return [...new Set(["Bílastæðalínur með formerkingu", "Formerking", "Skott", "Kantlínur", ...custom])]
     .map((n) => ({ code:null, name:n, group:"Án vörunúmers", unit: unitOf(n) === "meters" ? "m" : "stk" }));
 }
 

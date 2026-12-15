@@ -90,7 +90,7 @@ with sync_playwright() as p:
 
     # 4. Legacy types stay available, without a code
     pg.get_by_role("button", name="Fleiri… ∨").click()
-    pg.get_by_role("button", name="Án vörunúmers 4 ∨").click()
+    pg.get_by_role("button", name="Án vörunúmers 5 ∨").click()
     check("legacy: own custom type kept", pg.get_by_role("button", name="Línumálun gamla").count() > 0)
     pg.get_by_role("button", name="Formerking").first.click()
     pg.get_by_placeholder("t.d. 150").fill("40")
