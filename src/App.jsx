@@ -407,7 +407,7 @@ function TriangleMode({ onDone, onCancel, label="Þríhyrningar" }) {
 const REGULARS_KEY = "rml_regulars";
 const UNIT_LABEL = { m:"m", stk:"stk", m2:"m²" };
 const keyOf = (it) => it.code || "name:" + it.name;
-const METHOD_LABEL = { "Sérmerkingar":"málun", "Línur":"málun", "Ferningar og bakgrunnar":"málun", "Premark":"premark", "Mössun":"mössun" };
+const METHOD_LABEL = { "Stencil":"málun", "Línur":"málun", "Litir":"málun", "Premark":"premark", "Mössun":"mössun" };
 const AMBIGUOUS = new Set(Object.entries(CATALOGUE.reduce((m, i) => { m[i.name] = (m[i.name] || 0) + 1; return m; }, {}))
   .filter(([, n]) => n > 1).map(([name]) => name));
 // Painting is the default. Premark and mössun are always labelled, since they are
@@ -415,11 +415,23 @@ const AMBIGUOUS = new Set(Object.entries(CATALOGUE.reduce((m, i) => { m[i.name] 
 const methodTag = (it) =>
   it.group === "Premark" || it.group === "Mössun" ? METHOD_LABEL[it.group]
   : AMBIGUOUS.has(it.name) ? METHOD_LABEL[it.group] : null;
-function loadRegulars() {
+// Favourites are kept per person, so a shared phone works too. The first person
+// on a phone inherits the stars saved before names existed.
+const regKey = (person) => REGULARS_KEY + (person ? ":" + person : "");
+function loadPeople() { try { const p = JSON.parse(localStorage.getItem("rml_fav_people")); if (Array.isArray(p)) return p; } catch {} return []; }
+function person0(list) {
+  const cur = localStorage.getItem("rml_fav_person") || localStorage.getItem("rml_name") || "";
+  return cur && !list.includes(cur) ? [...list, cur] : list;
+}
+function loadRegulars(person) {
   // Defaults added in later versions also reach phones that already saved their own list.
-  const SEEN_KEY = "rml_regulars_seen";
+  const KEY = regKey(person);
+  const SEEN_KEY = "rml_regulars_seen" + (person ? ":" + person : "");
   try {
-    const r = JSON.parse(localStorage.getItem(REGULARS_KEY));
+    let stored = localStorage.getItem(KEY);
+    if (stored == null && person) { stored = localStorage.getItem(REGULARS_KEY); if (stored == null) return DEFAULT_REGULARS;
+      const base = localStorage.getItem("rml_regulars_seen"); if (base) localStorage.setItem(SEEN_KEY, base); }
+    const r = JSON.parse(stored);
     if (Array.isArray(r)) {
       let seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "null");
       if (!Array.isArray(seen)) seen = DEFAULT_REGULARS.filter((k) => k !== "name:Bílastæðalínur með formerkingu");
@@ -428,7 +440,7 @@ function loadRegulars() {
         if (!seen.includes(k) && !out.includes(k)) out.splice(Math.min(i, out.length), 0, k);
       });
       localStorage.setItem(SEEN_KEY, JSON.stringify(DEFAULT_REGULARS));
-      if (out.length !== r.length) localStorage.setItem(REGULARS_KEY, JSON.stringify(out));
+      localStorage.setItem(KEY, JSON.stringify(out));
       return out;
     }
   } catch {}
@@ -439,8 +451,13 @@ function loadRegulars() {
 function legacyItems() {
   let custom = [];
   try { custom = (JSON.parse(localStorage.getItem("rml_worktypes")) || []).filter((t) => !DEFAULT_WORK_TYPES.includes(t)); } catch {}
-  return [...new Set(["Bílastæðalínur með formerkingu", "Formerking", "Skott", "Kantlínur", ...custom])]
-    .map((n) => ({ code:null, name:n, group:"Án vörunúmers", unit: unitOf(n) === "meters" ? "m" : "stk" }));
+  const lines = ["Bílastæðalínur með formerkingu", "Formerking", "Skott", "Kantlínur"]
+    .map((n) => ({ code:null, name:n, group:"Línur", unit:"m" }));
+  // Painted gangbraut: standard width 50 cm, pick the length, count pieces. Samantekt turns it into m².
+  const gangbraut = { code:null, name:"Gangbraut", group:"Stencil", unit:"stk", sizes:["50×300","50×260","50×250","50×240","50×200"] };
+  const extra = [...new Set(custom)].filter((n) => !lines.some((l) => l.name === n))
+    .map((n) => ({ code:null, name:n, group:"Annað", unit: unitOf(n) === "meters" ? "m" : "stk" }));
+  return [...lines, gangbraut, ...extra];
 }
 
 function PickRow({ it, isRegular, onPick, onStar, showGroup }) {
@@ -461,13 +478,24 @@ function PickRow({ it, isRegular, onPick, onStar, showGroup }) {
 }
 
 function WorkItemForm({ onAdd, onCancel }) {
-  const [regulars, setRegulars] = useState(loadRegulars);
+  const [person, setPersonState] = useState(() => localStorage.getItem("rml_fav_person") || localStorage.getItem("rml_name") || "");
+  const [people, setPeople] = useState(() => { const p = loadPeople(); return person0(p); });
+  const [regulars, setRegulars] = useState(() => loadRegulars(localStorage.getItem("rml_fav_person") || localStorage.getItem("rml_name") || ""));
+  const [showPeople, setShowPeople] = useState(false);
+  const [newPerson, setNewPerson] = useState("");
+  const setPerson = (p) => {
+    p = p.trim(); if (!p) return;
+    const list = people.includes(p) ? people : [...people, p];
+    try { localStorage.setItem("rml_fav_person", p); localStorage.setItem("rml_fav_people", JSON.stringify(list)); } catch {}
+    setPeople(list); setPersonState(p); setRegulars(loadRegulars(p)); setShowPeople(false); setNewPerson("");
+  };
   const [picked, setPicked] = useState(null);
   const [showAll, setShowAll] = useState(false);
   const [openGroup, setOpenGroup] = useState(null);
   const [q, setQ] = useState("");
   const [amount, setAmount] = useState("");
   const [desc, setDesc] = useState("");
+  const [size, setSize] = useState("");
 
   const all = useMemo(() => [...CATALOGUE, ...legacyItems()], []);
   const byKey = useMemo(() => Object.fromEntries(all.map((i) => [keyOf(i), i])), [all]);
@@ -477,9 +505,9 @@ function WorkItemForm({ onAdd, onCancel }) {
     const k = keyOf(it);
     const next = regulars.includes(k) ? regulars.filter((x) => x !== k) : [...regulars, k];
     setRegulars(next);
-    try { localStorage.setItem(REGULARS_KEY, JSON.stringify(next)); } catch {}
+    try { localStorage.setItem(regKey(person), JSON.stringify(next)); } catch {}
   };
-  const pick = (it) => { setPicked(it); setAmount(""); setDesc(""); };
+  const pick = (it) => { setPicked(it); setAmount(""); setDesc(""); setSize(""); };
 
   // Þríhyrningar and Ferningar keep the stop-by-stop counter
   if (picked?.counter) {
@@ -501,8 +529,10 @@ function WorkItemForm({ onAdd, onCancel }) {
         return;
       }
       if (!(n > 0)) return;
+      if (picked.sizes && !size) return;
       const item = { id:Date.now(), type:picked.name, code:picked.code || "", unit:picked.unit,
-                     label:`${picked.name}: ${raw} ${UNIT_LABEL[picked.unit]}` };
+                     label:`${picked.name}${size ? " " + size : ""}: ${raw} ${UNIT_LABEL[picked.unit]}` };
+      if (size) item.size = size;
       if (picked.unit === "m") item.meters = n; else item.quantity = n;
       onAdd(item);
     };
@@ -516,11 +546,21 @@ function WorkItemForm({ onAdd, onCancel }) {
             <input type="text" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="t.d. Instavolt primark logo" style={inputStyle} autoFocus />
           </div>
         )}
+        {picked.sizes && (
+          <div style={{ marginBottom:12 }}><label style={labelStyle}>Stærð (cm)</label>
+            <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+              {picked.sizes.map((z) => (
+                <button key={z} onClick={() => setSize(z)} style={{ fontFamily:MONO, fontSize:15, padding:"8px 10px", borderRadius:6, cursor:"pointer",
+                  background: size === z ? "#f2c200" : "#f7f7f8", border:"2px solid " + (size === z ? "#c9a100" : RULE), color:INK, fontWeight: size === z ? 700 : 500 }}>{z}</button>
+              ))}
+            </div>
+          </div>
+        )}
         <label style={labelStyle}>{isOther ? "Fjöldi (valkvæmt)" : picked.unit === "m" ? "Metrar" : picked.unit === "m2" ? "Fermetrar" : "Fjöldi"}</label>
         <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14 }}>
           <input type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && add()} placeholder={picked.unit === "m" ? "t.d. 150" : "t.d. 4"}
-            autoFocus={!isOther} style={{ ...inputStyle, fontFamily:MONO, fontSize:22, padding:"10px 12px" }} />
+            autoFocus={!isOther && !picked.sizes} style={{ ...inputStyle, fontFamily:MONO, fontSize:22, padding:"10px 12px" }} />
           {!isOther && <span style={{ fontFamily:MONO, fontSize:18, color:MUTED, minWidth:34 }}>{UNIT_LABEL[picked.unit]}</span>}
         </div>
         <div style={{ display:"flex", gap:8 }}>
@@ -534,7 +574,7 @@ function WorkItemForm({ onAdd, onCancel }) {
   // ── picker ──
   const ql = q.trim().toLowerCase();
   const results = ql ? all.filter((i) => (i.name + " " + (i.catalogueName || "") + " " + (i.code || "") + " " + i.group).toLowerCase().includes(ql)) : null;
-  const groups = [...GROUP_ORDER, "Án vörunúmers"].filter((g) => all.some((i) => i.group === g));
+  const groups = GROUP_ORDER.filter((g) => all.some((i) => i.group === g));
 
   return (
     <div style={{ background:"#ffffff", border:"2px solid "+RULE, borderRadius:8, padding:14, marginTop:8 }}>
@@ -548,7 +588,26 @@ function WorkItemForm({ onAdd, onCancel }) {
         </div>
       ) : (
         <div>
-          <div style={{ ...sectionLabel, marginBottom:8 }}>Algengt</div>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+            <div style={{ ...sectionLabel, margin:0 }}>Algengt{person ? " · " + person : ""}</div>
+            <button onClick={() => setShowPeople(!showPeople)} style={{ background:"none", border:"2px solid "+RULE, borderRadius:6, padding:"3px 9px",
+              fontSize:12, color:MUTED, cursor:"pointer" }}>{person ? "Skipta ∨" : "Hver ert þú? ∨"}</button>
+          </div>
+          {showPeople && (
+            <div style={{ background:"#f7f7f8", border:"2px solid "+RULE, borderRadius:6, padding:8, marginBottom:10 }}>
+              <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom: 8 }}>
+                {people.map((p) => (
+                  <button key={p} onClick={() => setPerson(p)} style={{ padding:"7px 12px", borderRadius:6, cursor:"pointer", fontSize:14,
+                    background: p === person ? "#f2c200" : "#fff", border:"2px solid " + (p === person ? "#c9a100" : RULE), color:INK, fontWeight:600 }}>{p}</button>
+                ))}
+              </div>
+              <div style={{ display:"flex", gap:6 }}>
+                <input type="text" value={newPerson} onChange={(e) => setNewPerson(e.target.value)} onKeyDown={(e) => e.key === "Enter" && setPerson(newPerson)}
+                  placeholder="Nýtt nafn" style={{ ...inputStyle, flex:1 }} />
+                <button onClick={() => setPerson(newPerson)} style={btnSecondary}>Bæta við</button>
+              </div>
+            </div>
+          )}
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:12 }}>
             {regs.map((it) => (
               <button key={keyOf(it)} onClick={() => pick(it)} style={{ textAlign:"left", background:"#f7f7f8", border:"2px solid "+RULE,

@@ -91,13 +91,41 @@ with sync_playwright() as p:
 
     # 4. Legacy types stay available, without a code
     pg.get_by_role("button", name="Fleiri… ∨").click()
-    pg.get_by_role("button", name="Án vörunúmers 5 ∨").click()
-    check("legacy: own custom type kept", pg.get_by_role("button", name="Línumálun gamla").count() > 0)
+    pg.get_by_role("button", name=re.compile(r"^Annað \d")).click()
+    check("legacy: own custom type kept under Annað", pg.get_by_role("button", name="Línumálun gamla").count() > 0)
+    pg.get_by_role("button", name=re.compile(r"^Línur \d")).click()
     pg.get_by_role("button", name=re.compile(r"^Formerking")).first.click()
     pg.get_by_placeholder("t.d. 150").fill("40")
     pg.get_by_role("button", name="Bæta við").click(); pg.wait_for_timeout(700)
     r = logs()[-1]
     check("legacy logs in metres, empty code", r[6] == "Formerking: 40 m" and r[9] == "", str(r[6:]))
+
+    # 4b. Painted gangbraut: size required, size lands in the size column
+    open_picker()
+    pg.get_by_placeholder("Leita… nafn eða vörunúmer").fill("gangbraut")
+    pg.get_by_role("button", name=re.compile(r"^Gangbraut(stencil|málun)?[^0-9]*enginn kóði")).first.click()
+    pg.get_by_placeholder("t.d. 4").fill("3")
+    pg.get_by_role("button", name="Bæta við").click(); pg.wait_for_timeout(300)
+    n_before = len(logs())
+    pg.get_by_role("button", name="50×260").click()
+    pg.get_by_role("button", name="Bæta við").click(); pg.wait_for_timeout(700)
+    r = logs()[-1]
+    check("gangbraut needs a size, then logs size + count", r[6] == "Gangbraut 50×260: 3 stk" and r[8] == "50×260" and r[7] == 3, str(r[5:]))
+
+    # 4c. Favourites per person
+    open_picker()
+    pg.locator("button", has_text=re.compile("Hver ert|Skipta")).first.click()
+    pg.get_by_placeholder("Nýtt nafn").fill("Siggi"); pg.get_by_role("button", name="Bæta við").first.click(); pg.wait_for_timeout(200)
+    check("Siggi inherits phone's stars", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() > 0)
+    pg.get_by_role("button", name=re.compile("^Bílastæðalínur.*hl10")).count()
+    pg.get_by_placeholder("Leita… nafn eða vörunúmer").fill("tor54")
+    pg.locator("button[title=\"Taka af algengum\"]").first.click()
+    pg.get_by_placeholder("Leita… nafn eða vörunúmer").fill("")
+    check("Siggi's unstar applies to Siggi", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() == 0)
+    pg.locator("button", has_text="Skipta").first.click()
+    pg.get_by_placeholder("Nýtt nafn").fill("Jón"); pg.get_by_role("button", name="Bæta við").first.click(); pg.wait_for_timeout(200)
+    check("Jón keeps his own stars", pg.get_by_role("button", name=re.compile("^Akgreinaör")).count() > 0)
+    pg.get_by_role("button", name="Hætta við").click()
 
     # 5. Annað
     open_picker()
