@@ -76,14 +76,14 @@ const DEFAULT_SUB_REGIONS = {
   "Vestfirðir": ["Ísafjörður", "Bolungarvík"],
 };
 const SUB_REGIONS = DEFAULT_SUB_REGIONS;
-const STENCIL_OPTIONS = ["Fatlaður","Rafhlöðsla","Ör","BUS","Rúta","Gangkall","Hjólhýsi","Hjól","Annað"];
+const STENCIL_OPTIONS = ["Fatlaður","Rafhleðsla","Ör","BUS","Rúta","Göngukall","Hjólhýsi","Hjól","Annað"];
 const ZEBRA_SIZES = ["50x300","50x250","50x240","50x200","50x120","Sérsniðið"];
 const THERMO_MODES = ["Mössun","Fræsun"];
 const THERMO_KINDS = ["Línur","Gangbraut","Ör","Beygjuör"];
 const THERMO_THICKNESS = ["10cm","15cm","20cm","30cm"];
 const METER_TYPES = ["Bílastæðalínur","Bílastæðalínur + formerking","Miðlínur","Kantlínur","Gular línur","Gulur kantur","Skott","Formerking","Línur","Hvítar línur","Hvítar línur + formerking","Gul lína","Gular línur"];
 const PIECE_TYPES = ["Blár ferningur","Blár bakgrunnur","Grænn bakgrunnur","Grænn ferningur"];
-const STENCIL_NAMES = ["Fatlaður","Rafhlöðsla","Ör","BUS","Rúta","Gangkall","Hjólhýsi","Hjól","Annað"];
+const STENCIL_NAMES = ["Fatlaður","Rafhleðsla","Ör","BUS","Rúta","Göngukall","Hjólhýsi","Hjól","Annað"];
 const DEFAULT_WORK_TYPES = ["Bílastæðalínur","Bílastæðalínur + formerking","Gular línur","Gulur kantur","Miðlínur","Kantlínur","Skott",...PIECE_TYPES,"Stencil","Gangbraut","Þríhyrningar","Ferningar 50x50","Formerking",...THERMO_MODES,"Annað"];
 const WORK_TYPES = DEFAULT_WORK_TYPES;
 
@@ -147,10 +147,10 @@ function carsLabel(project) {
 }
 
 const CHECKLIST_PRESETS = {
-  "Stencil": ["Fatlaður","Rafhlöðsla","Ör","BUS","Rúta","Gangkall","Hjólhýsi","Hjól"],
+  "Stencil": ["Fatlaður","Rafhleðsla","Ör","BUS","Rúta","Göngukall","Hjólhýsi","Hjól"],
   "Þríhyrningar": ["Þríhyrningar"],
-  "Málning": ["Hvít málning","Gul málning","Blá málning (Fatlaðir)","Græn málning (Rafhlöðsla)","Rauð málning"],
-  "Tæki": ["Línuvél","Stencil-úðari","Þjöppuveður","Límband","Primer","Hreinsiefni"],
+  "Málning": ["Hvít málning","Gul málning","Blá málning (Fatlaðir)","Græn málning (Rafhleðsla)","Rauð málning"],
+  "Tæki": ["Línuvél","Stencil-úðari","Loftpressa","Límband","Primer","Hreinsiefni"],
 };
 
 // ── Styles ────────────────────────────────────────────────────────────────────
@@ -1291,7 +1291,7 @@ function ProjectCard({ project, onUpdate, onDelete, onStartWork, onMoveUp, onMov
         <div onClick={() => { if (!collapsed) setExpanded(!expanded); }} style={{ flex:1, cursor:"pointer", minWidth:0 }}>
           <div style={{ display:"flex", alignItems:"center", gap:6 }}>
             <span style={{ fontWeight:700, color:project.finished?"#3d6b40":"#16181c", fontSize:15, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{project.name}</span>
-            <button onClick={(e) => { e.stopPropagation(); setExpanded(true); setEditingProject(!editingProject); }} style={{ background:"none", border:"none", color:"#a4a9af", cursor:"pointer", fontSize:11, padding:"0 4px", flexShrink:0, fontFamily:SIGN, fontWeight:600, fontSize:11, letterSpacing:"0.06em", textTransform:"uppercase" }}>Breyta</button>
+            <button onClick={(e) => { e.stopPropagation(); setExpanded(true); setEditingProject(!editingProject); }} style={{ background:"none", border:"none", color:"#a4a9af", cursor:"pointer", padding:"0 4px", flexShrink:0, fontFamily:SIGN, fontWeight:600, fontSize:11, letterSpacing:"0.06em", textTransform:"uppercase" }}>Breyta</button>
           </div>
           {collapsed ? (
             <div style={{ color:"#a4a9af", fontSize:11, marginTop:1, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
@@ -2169,44 +2169,66 @@ function SL_WalkView({ dots, placed, current, doneCount, onPlace, onBack }) {
 }
 
 function SL_ListView({ dots, placed, onToggle }) {
+  // A 10 m tape can't measure cumulative distances — "milli marka" gives the gap
+  // from the previous mark instead, so you reset the tape at every dot.
+  const [mode, setMode] = useState(() => localStorage.getItem("sl_measure") || "cum");
+  const pick = (m) => { setMode(m); localStorage.setItem("sl_measure", m); };
+  const gapOf = (i) => (i === 0 ? dots[0] : dots[i] - dots[i - 1]);
+
   return (
-    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-      {dots.map((d, i) => (
-        <li key={i}>
-          <button
-            className="sl-btn sl-row"
-            onClick={() => onToggle(i)}
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              background: placed[i] ? SL_PAINT : "transparent",
-              border: "none",
-              borderBottom: `1px solid ${SL_RULE}`,
-              padding: "12px 8px",
-              cursor: "pointer",
-              textAlign: "left",
-            }}
-          >
-            <span style={{ fontFamily: sl_mono, fontSize: 13, color: SL_MUTED, width: 24 }}>
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <span
-              style={{
-                fontFamily: sl_mono,
-                fontSize: 24,
-                fontWeight: 600,
-                color: SL_INK,
-                textDecoration: placed[i] ? "line-through" : "none",
-              }}
-            >
-              {sl_fmt(d)} m
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <div style={{ display:"flex", gap:6, marginBottom:12 }}>
+        {[{v:"cum", l:"Frá byrjun"}, {v:"inc", l:"Milli marka"}].map((o) => (
+          <button key={o.v} onClick={() => pick(o.v)} style={{
+            flex:1, background: mode===o.v ? SL_INK : "transparent",
+            color: mode===o.v ? SL_PAPER : SL_MUTED,
+            border:`2px solid ${mode===o.v ? SL_INK : SL_RULE}`, borderRadius:6,
+            padding:"7px 10px", fontSize:12, cursor:"pointer",
+            fontFamily: sl_sign, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase",
+          }}>{o.l}</button>
+        ))}
+      </div>
+
+      <ul style={{ listStyle:"none", margin:0, padding:0 }}>
+        {dots.map((d, i) => {
+          const primary   = mode === "cum" ? d : gapOf(i);
+          const secondary = mode === "cum" ? gapOf(i) : d;
+          return (
+            <li key={i}>
+              <button
+                className="sl-btn sl-row"
+                onClick={() => onToggle(i)}
+                style={{
+                  width:"100%", display:"flex", alignItems:"center", gap:12,
+                  background: placed[i] ? SL_PAINT : "transparent",
+                  border:"none", borderBottom:`1px solid ${SL_RULE}`,
+                  padding:"12px 8px", cursor:"pointer", textAlign:"left",
+                }}
+              >
+                <span style={{ fontFamily: sl_mono, fontSize:13, color:SL_MUTED, width:24 }}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span style={{
+                  fontFamily: sl_mono, fontSize:24, fontWeight:600, color:SL_INK,
+                  textDecoration: placed[i] ? "line-through" : "none",
+                }}>
+                  {sl_fmt(primary)} m
+                </span>
+                <span style={{ marginLeft:"auto", fontFamily: sl_mono, fontSize:12, color:SL_MUTED }}>
+                  {mode === "cum" ? "+" : ""}{sl_fmt(secondary)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div style={{ color:SL_MUTED, fontSize:11, marginTop:10, lineHeight:1.5 }}>
+        {mode === "cum"
+          ? "Stór tala: frá byrjun. Lítil tala: bil frá síðasta marki."
+          : "Stór tala: bil frá síðasta marki — núllstilltu málbandið við hvert mark. Lítil tala: frá byrjun."}
+      </div>
+    </div>
   );
 }
 
@@ -2500,7 +2522,7 @@ export default function App() {
         <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Leita að verkefnum…" style={{ ...inputStyle, marginBottom:10 }} />
         <div style={{ display:"flex", gap:6, marginBottom:8 }}>
           {["active","onhold","unplanned","finished","all"].map((f) => (
-            <button key={f} onClick={() => setFilter(f)} style={{ background:filter===f?"#f2c200":"none", color:filter===f?"#16181c":"#7b8087", border:filter===f?"none":"1px solid #d8dade", borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:filter===f?700:400 }}>
+            <button key={f} onClick={() => setFilter(f)} style={{ background:filter===f?"#f2c200":"none", color:filter===f?"#16181c":"#7b8087", border:filter===f?"none":"1px solid #d8dade", borderRadius:6, padding:"5px 12px", fontSize:12, cursor:"pointer", fontFamily:SIGN, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:filter===f?700:400 }}>
               {f==="active"?"Virk":f==="onhold"?"Í bið":f==="unplanned"?"Óvænt":f==="finished"?"Lokið":"Öll"}
             </button>
           ))}
@@ -2592,12 +2614,12 @@ export default function App() {
         <div style={{ display:"flex", gap:6, alignItems:"center", marginTop:20, paddingTop:16, borderTop:"1px solid #dcdee1", flexWrap:"wrap" }}>
           <span style={{ color:"#a4a9af", fontSize:11, marginRight:2 }}>Flokka eftir:</span>
           {["subRegion","assignedTo","client"].map((g) => (
-            <button key={g} onClick={() => setGroupByPersist(g)} style={{ background:groupBy===g?"#e7eefb":"none", color:groupBy===g?"#1565c0":"#7b8087", border:`2px solid ${groupBy===g?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 10px", fontSize:11, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:groupBy===g?700:400 }}>{GROUP_LABELS[g]}</button>
+            <button key={g} onClick={() => setGroupByPersist(g)} style={{ background:groupBy===g?"#e7eefb":"none", color:groupBy===g?"#1565c0":"#7b8087", border:`2px solid ${groupBy===g?"#a9c4e8":"#d8dade"}`, borderRadius:6, padding:"5px 10px", fontSize:11, cursor:"pointer", fontFamily:SIGN, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:groupBy===g?700:400 }}>{GROUP_LABELS[g]}</button>
           ))}
         </div>
         <div style={{ display:"flex", gap:6, marginTop:10, flexWrap:"wrap" }}>
           {[{val:"all",label:"Öll"},{val:"seasonal",label:"Árleg"},{val:"oneoff",label:"Einstök"}].map((f) => (
-            <button key={f.val} onClick={() => setSeasonFilter(f.val)} style={{ background:seasonFilter===f.val?"#f2c200":"none", color:seasonFilter===f.val?"#16181c":"#7b8087", border:seasonFilter===f.val?"none":"1px solid #d8dade", borderRadius:6, padding:"5px 10px", fontSize:11, cursor:"pointer", fontFamily:SIGN, fontWeight:600, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:seasonFilter===f.val?700:400 }}>{f.label}</button>
+            <button key={f.val} onClick={() => setSeasonFilter(f.val)} style={{ background:seasonFilter===f.val?"#f2c200":"none", color:seasonFilter===f.val?"#16181c":"#7b8087", border:seasonFilter===f.val?"none":"1px solid #d8dade", borderRadius:6, padding:"5px 10px", fontSize:11, cursor:"pointer", fontFamily:SIGN, letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:seasonFilter===f.val?700:400 }}>{f.label}</button>
           ))}
           <button onClick={backupProjects} style={{ marginLeft:"auto", background:"none", border:"2px solid #d8dade", borderRadius:6, padding:"5px 10px", fontSize:11, color:"#8b9097", cursor:"pointer" }}>Afrit</button>
           <label style={{ background:"none", border:"2px solid #d8dade", borderRadius:6, padding:"5px 10px", fontSize:11, color:"#8b9097", cursor:"pointer" }}>
