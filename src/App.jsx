@@ -1,5 +1,6 @@
 // v3 — Icelandic translation, fold work items, projectType fix
 import { useState, useCallback, useEffect, useMemo } from "react";
+import { CATALOGUE, DEFAULT_REGULARS, GROUP_ORDER } from "./catalogue.js";
 
 // ── PIN Lock ──────────────────────────────────────────────────────────────────
 const CORRECT_PIN = "180583";
@@ -339,7 +340,7 @@ function ContactSection({ contacts=[], onUpdate }) {
 // ── Þríhyrningar / Ferningar counter ──────────────────────────────────────────
 const TRI_KEY = "rml_triangle_session";
 function TriangleMode({ onDone, onCancel, label="Þríhyrningar" }) {
-  const storageKey = label === "Ferningar 50x50" ? "rml_ferningar_session" : TRI_KEY;
+  const storageKey = String(label).startsWith("Ferningar") ? "rml_ferningar_session" : TRI_KEY;   // "50x50" or "50×50"
   const [count, setCount] = useState(() => { try { return JSON.parse(localStorage.getItem(storageKey))?.count || 0; } catch { return 0; } });
   const [stops, setStops] = useState(() => { try { return JSON.parse(localStorage.getItem(storageKey))?.stops || []; } catch { return []; } });
   const [now, setNow] = useState(new Date());
@@ -402,110 +403,173 @@ function TriangleMode({ onDone, onCancel, label="Þríhyrningar" }) {
 }
 
 // ── Work Item Form ────────────────────────────────────────────────────────────
-function WorkItemForm({ onAdd, onCancel }) {
-  const allTypes = JSON.parse(localStorage.getItem("rml_worktypes")||"null") || WORK_TYPES;
-  const [type, setType] = useState(allTypes[0] || WORK_TYPES[0]);
-  const [meters, setMeters] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [stencilType, setStencilType] = useState(STENCIL_NAMES[0]);
-  const [stencilOther, setStencilOther] = useState("");
-  const [zebraSize, setZebraSize] = useState("50x300");
-  const [zebraCustom, setZebraCustom] = useState("");
-  const [zebraQty, setZebraQty] = useState("");
-  const [thermoKind, setThermoKind] = useState(THERMO_KINDS[0]);
-  const [thermoThick, setThermoThick] = useState(THERMO_THICKNESS[1]);
-  const [thermoAmount, setThermoAmount] = useState("");
-  const [thermoZebra, setThermoZebra] = useState("50x300");
-  const [otherDesc, setOtherDesc] = useState("");
-  const [otherQty, setOtherQty] = useState("");
-  const isMeter = unitOf(type) === "meters";
-  const isPiece = unitOf(type) === "pieces";
-  const isStencil = type === "Stencil";
-  const isGangbraut = type === "Gangbraut";
-  const isTriangle = type === "Þríhyrningar" || type === "Ferningar 50x50";
-  const isThermo = THERMO_MODES.includes(type);
-  const isOther = type === "Annað";
-  const handleAdd = () => {
-    let item = { type, id:Date.now() };
-    if (isMeter) { if (!meters) return; item.meters=meters; item.label=type+": "+meters+"m"; }
-    else if (isPiece) { if (!quantity) return; item.quantity=quantity; item.label=type+" x "+quantity; }
-    else if (isStencil) { if (!quantity) return; const st = stencilType==="Annað"?stencilOther:stencilType; item.stencilType=st; item.quantity=quantity; item.label="Stencil - "+st+" x "+quantity; }
-    else if (isGangbraut) { if (!zebraQty) return; const sz = zebraSize==="Sérsniðið"?zebraCustom:zebraSize; item.size=sz; item.quantity=zebraQty; item.label="Gangbraut "+sz+"cm x "+zebraQty; }
-    else if (isThermo) {
-      if (!thermoAmount) return;
-      item.thermoKind = thermoKind;
-      if (thermoKind === "Línur") {
-        item.thickness = thermoThick;
-        item.meters = thermoAmount;
-        item.label = type + " " + thermoKind + " " + thermoThick + ": " + thermoAmount + "m";
-      } else if (thermoKind === "Gangbraut") {
-        item.size = thermoZebra;
-        item.quantity = thermoAmount;
-        item.label = type + " Gangbraut " + thermoZebra + "cm x " + thermoAmount;
-      } else {
-        item.quantity = thermoAmount;
-        item.label = type + " " + thermoKind + " x " + thermoAmount;
-      }
-    }
-    else if (isOther) { if (!otherDesc.trim()) return; item.description=otherDesc.trim(); item.quantity=otherQty; item.label=otherDesc.trim()+(otherQty?" x "+otherQty:""); }
-    if (!item.label) return;   // never log an unlabelled entry
-    onAdd(item);
-  };
-  if (isTriangle) return <TriangleMode onDone={onAdd} onCancel={onCancel} label={type} />;
+// ── Work picker: catalogue keyed by vörunúmer ────────────────────────────────
+const REGULARS_KEY = "rml_regulars";
+const UNIT_LABEL = { m:"m", stk:"stk", m2:"m²" };
+const keyOf = (it) => it.code || "name:" + it.name;
+const METHOD_LABEL = { "Sérmerkingar":"málun", "Línur":"málun", "Ferningar og bakgrunnar":"málun", "Premark":"premark", "Mössun":"mössun" };
+const AMBIGUOUS = new Set(Object.entries(CATALOGUE.reduce((m, i) => { m[i.name] = (m[i.name] || 0) + 1; return m; }, {}))
+  .filter(([, n]) => n > 1).map(([name]) => name));
+// Painting is the default. Premark and mössun are always labelled, since they are
+// different products and prices; painted items only when the same name exists twice.
+const methodTag = (it) =>
+  it.group === "Premark" || it.group === "Mössun" ? METHOD_LABEL[it.group]
+  : AMBIGUOUS.has(it.name) ? METHOD_LABEL[it.group] : null;
+function loadRegulars() {
+  try { const r = JSON.parse(localStorage.getItem(REGULARS_KEY)); if (Array.isArray(r)) return r; } catch {}
+  return DEFAULT_REGULARS;
+}
+// Work types the crew used before the catalogue, plus any added in Stillingar.
+// Kept so nothing disappears; they log without a vörunúmer until the boss maps them.
+function legacyItems() {
+  let custom = [];
+  try { custom = (JSON.parse(localStorage.getItem("rml_worktypes")) || []).filter((t) => !DEFAULT_WORK_TYPES.includes(t)); } catch {}
+  return [...new Set(["Formerking", "Skott", "Kantlínur", ...custom])]
+    .map((n) => ({ code:null, name:n, group:"Án vörunúmers", unit: unitOf(n) === "meters" ? "m" : "stk" }));
+}
+
+function PickRow({ it, isRegular, onPick, onStar, showGroup }) {
   return (
-    <div style={{ background:"#eeeff1", border:"2px solid #c6c9cd", borderRadius:8, padding:16, marginTop:8 }}>
-      <div style={{ marginBottom:10 }}><label style={labelStyle}>Verktegund</label>
-        <select value={type} onChange={(e) => { setType(e.target.value); setMeters(""); setQuantity(""); }} style={selectStyle}>{allTypes.map((t) => <option key={t}>{t}</option>)}</select>
-      </div>
-      {isMeter && <div style={{ marginBottom:10 }}><label style={labelStyle}>Metrar</label><input type="number" value={meters} onChange={(e) => setMeters(e.target.value)} placeholder="t.d. 150" style={inputStyle} /></div>}
-      {isPiece && <div style={{ marginBottom:10 }}><label style={labelStyle}>Fjöldi</label><input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="t.d. 4" style={inputStyle} /></div>}
-      {isStencil && (
-        <div>
-          <div style={{ marginBottom:10 }}><label style={labelStyle}>Tegund stencils</label><select value={stencilType} onChange={(e) => setStencilType(e.target.value)} style={selectStyle}>{STENCIL_NAMES.map((s) => <option key={s}>{s}</option>)}</select></div>
-          {stencilType === "Annað" && <div style={{ marginBottom:10 }}><input type="text" value={stencilOther} onChange={(e) => setStencilOther(e.target.value)} placeholder="Lýstu stencil" style={inputStyle} /></div>}
-          <div style={{ marginBottom:10 }}><label style={labelStyle}>Fjöldi</label><input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="t.d. 4" style={inputStyle} /></div>
+    <div style={{ display:"flex", alignItems:"stretch", borderBottom:"1px solid "+RULE }}>
+      <button onClick={() => onPick(it)} style={{ flex:1, textAlign:"left", background:"none", border:"none", padding:"10px 4px", cursor:"pointer", minWidth:0 }}>
+        <div style={{ fontSize:15, color:INK, fontWeight:600 }}>{it.name}</div>
+        <div style={{ fontSize:11, color:MUTED, fontFamily:MONO, marginTop:1 }}>
+          {[methodTag(it), showGroup && !methodTag(it) && (METHOD_LABEL[it.group] || it.group), it.catalogueName, it.code || "enginn kóði", UNIT_LABEL[it.unit]].filter(Boolean).join(" · ")}
         </div>
-      )}
-      {isThermo && (
+      </button>
+      <button onClick={() => onStar(it)} title={isRegular ? "Taka af algengum" : "Setja í algengt"}
+        style={{ background:"none", border:"none", padding:"0 10px", cursor:"pointer", fontSize:18, color: isRegular ? "#c08a00" : "#c6c9cd" }}>
+        {isRegular ? "★" : "☆"}
+      </button>
+    </div>
+  );
+}
+
+function WorkItemForm({ onAdd, onCancel }) {
+  const [regulars, setRegulars] = useState(loadRegulars);
+  const [picked, setPicked] = useState(null);
+  const [showAll, setShowAll] = useState(false);
+  const [openGroup, setOpenGroup] = useState(null);
+  const [q, setQ] = useState("");
+  const [amount, setAmount] = useState("");
+  const [desc, setDesc] = useState("");
+
+  const all = useMemo(() => [...CATALOGUE, ...legacyItems()], []);
+  const byKey = useMemo(() => Object.fromEntries(all.map((i) => [keyOf(i), i])), [all]);
+  const regs = regulars.map((k) => byKey[k]).filter(Boolean);
+  const isReg = (it) => regulars.includes(keyOf(it));
+  const toggleRegular = (it) => {
+    const k = keyOf(it);
+    const next = regulars.includes(k) ? regulars.filter((x) => x !== k) : [...regulars, k];
+    setRegulars(next);
+    try { localStorage.setItem(REGULARS_KEY, JSON.stringify(next)); } catch {}
+  };
+  const pick = (it) => { setPicked(it); setAmount(""); setDesc(""); };
+
+  // Þríhyrningar and Ferningar keep the stop-by-stop counter
+  if (picked?.counter) {
+    return <TriangleMode label={picked.name} onCancel={() => setPicked(null)}
+      onDone={(it) => onAdd({ ...it, type:picked.name, code:picked.code || "", unit:"stk" })} />;
+  }
+
+  // ── amount ──
+  if (picked) {
+    const isOther = picked.other;
+    const add = () => {
+      // Label keeps it as typed (120,5); the sheet gets a real number so sums work.
+      const raw = String(amount).trim();
+      const n = parseFloat(raw.replace(",", "."));
+      if (isOther) {
+        if (!desc.trim()) return;
+        onAdd({ id:Date.now(), type:"Annað", code:"", unit:"stk", description:desc.trim(), quantity:raw,
+                label: desc.trim() + (raw ? " x " + raw : "") });
+        return;
+      }
+      if (!(n > 0)) return;
+      const item = { id:Date.now(), type:picked.name, code:picked.code || "", unit:picked.unit,
+                     label:`${picked.name}: ${raw} ${UNIT_LABEL[picked.unit]}` };
+      if (picked.unit === "m") item.meters = n; else item.quantity = n;
+      onAdd(item);
+    };
+    return (
+      <div style={{ background:"#ffffff", border:"2px solid "+RULE, borderRadius:8, padding:16, marginTop:8 }}>
+        <div style={{ fontSize:18, fontWeight:700, color:INK, fontFamily:SIGN, letterSpacing:"0.02em" }}>{isOther ? "Annað" : picked.name}</div>
+        {!isOther && <div style={{ fontSize:11, color:MUTED, fontFamily:MONO, marginBottom:14 }}>
+          {[methodTag(picked), picked.catalogueName, picked.code || "enginn kóði", picked.group].filter(Boolean).join(" · ")}</div>}
+        {isOther && (
+          <div style={{ margin:"12px 0 10px" }}><label style={labelStyle}>Lýsing</label>
+            <input type="text" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="t.d. Instavolt primark logo" style={inputStyle} autoFocus />
+          </div>
+        )}
+        <label style={labelStyle}>{isOther ? "Fjöldi (valkvæmt)" : picked.unit === "m" ? "Metrar" : picked.unit === "m2" ? "Fermetrar" : "Fjöldi"}</label>
+        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14 }}>
+          <input type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && add()} placeholder={picked.unit === "m" ? "t.d. 150" : "t.d. 4"}
+            autoFocus={!isOther} style={{ ...inputStyle, fontFamily:MONO, fontSize:22, padding:"10px 12px" }} />
+          {!isOther && <span style={{ fontFamily:MONO, fontSize:18, color:MUTED, minWidth:34 }}>{UNIT_LABEL[picked.unit]}</span>}
+        </div>
+        <div style={{ display:"flex", gap:8 }}>
+          <button onClick={add} style={{ ...btnPrimary, flex:1, padding:"12px" }}>Bæta við</button>
+          <button onClick={() => setPicked(null)} style={btnSecondary}>Til baka</button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── picker ──
+  const ql = q.trim().toLowerCase();
+  const results = ql ? all.filter((i) => (i.name + " " + (i.catalogueName || "") + " " + (i.code || "") + " " + i.group).toLowerCase().includes(ql)) : null;
+  const groups = [...GROUP_ORDER, "Án vörunúmers"].filter((g) => all.some((i) => i.group === g));
+
+  return (
+    <div style={{ background:"#ffffff", border:"2px solid "+RULE, borderRadius:8, padding:14, marginTop:8 }}>
+      <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Leita… nafn eða vörunúmer"
+        style={{ ...inputStyle, marginBottom:12 }} />
+
+      {results ? (
         <div>
-          <div style={{ marginBottom:10 }}><label style={labelStyle}>Tegund</label>
-            <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
-              {THERMO_KINDS.map((k) => (
-                <button key={k} onClick={() => { setThermoKind(k); setThermoAmount(""); }} style={{ flex:"1 1 auto", background:thermoKind===k?"#f2c200":"#f7f7f8", color:thermoKind===k?"#16181c":"#7b8087", border:`2px solid ${thermoKind===k?"#f2c200":"#c6c9cd"}`, borderRadius:8, padding:"8px 10px", fontSize:13, fontWeight:thermoKind===k?700:400, cursor:"pointer" }}>{k}</button>
-              ))}
-            </div>
+          {results.length === 0 && <div style={{ color:MUTED, fontSize:14, padding:"10px 0" }}>Ekkert fannst — notaðu Annað</div>}
+          {results.slice(0, 40).map((it) => <PickRow key={keyOf(it)} it={it} showGroup isRegular={isReg(it)} onPick={pick} onStar={toggleRegular} />)}
+        </div>
+      ) : (
+        <div>
+          <div style={{ ...sectionLabel, marginBottom:8 }}>Algengt</div>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:12 }}>
+            {regs.map((it) => (
+              <button key={keyOf(it)} onClick={() => pick(it)} style={{ textAlign:"left", background:"#f7f7f8", border:"2px solid "+RULE,
+                borderRadius:6, padding:"9px 10px", cursor:"pointer", minHeight:52 }}>
+                <div style={{ fontSize:14, fontWeight:600, color:INK, lineHeight:1.2 }}>{it.name}</div>
+                <div style={{ fontSize:10, color:MUTED, fontFamily:MONO, marginTop:3 }}>
+                  {methodTag(it) && <span style={{ color:"#8a6d00", fontWeight:700, fontFamily:SIGN, fontSize:11, letterSpacing:"0.06em", textTransform:"uppercase", marginRight:5 }}>{methodTag(it)}</span>}
+                  {it.code} · {UNIT_LABEL[it.unit]}
+                </div>
+              </button>
+            ))}
           </div>
-          {thermoKind === "Línur" && (
-            <div style={{ marginBottom:10 }}><label style={labelStyle}>Breidd</label>
-              <select value={thermoThick} onChange={(e) => setThermoThick(e.target.value)} style={selectStyle}>{THERMO_THICKNESS.map((t) => <option key={t}>{t}</option>)}</select>
+          {regs.length === 0 && <div style={{ color:MUTED, fontSize:13, marginBottom:10 }}>Merktu með ☆ undir Fleiri til að fá hér</div>}
+
+          <button onClick={() => setShowAll(!showAll)} style={{ ...btnSecondary, width:"100%", marginBottom: showAll ? 8 : 10 }}>
+            {showAll ? "Færri ∧" : "Fleiri… ∨"}
+          </button>
+
+          {showAll && groups.map((g) => (
+            <div key={g} style={{ marginBottom:6 }}>
+              <button onClick={() => setOpenGroup(openGroup === g ? null : g)} style={{ width:"100%", display:"flex", justifyContent:"space-between",
+                background:"#eeeff1", border:"2px solid "+RULE, borderRadius:6, padding:"9px 12px", cursor:"pointer",
+                fontFamily:SIGN, fontWeight:700, fontSize:14, letterSpacing:"0.04em", textTransform:"uppercase", color:INK }}>
+                <span>{g}</span><span style={{ color:MUTED }}>{all.filter((i) => i.group === g).length} {openGroup === g ? "∧" : "∨"}</span>
+              </button>
+              {openGroup === g && all.filter((i) => i.group === g).map((it) =>
+                <PickRow key={keyOf(it)} it={it} isRegular={isReg(it)} onPick={pick} onStar={toggleRegular} />)}
             </div>
-          )}
-          {thermoKind === "Gangbraut" && (
-            <div style={{ marginBottom:10 }}><label style={labelStyle}>Stærð (cm)</label>
-              <select value={thermoZebra} onChange={(e) => setThermoZebra(e.target.value)} style={selectStyle}>{ZEBRA_SIZES.filter((s) => s !== "Sérsniðið").map((s) => <option key={s}>{s}</option>)}</select>
-            </div>
-          )}
-          <div style={{ marginBottom:10 }}>
-            <label style={labelStyle}>{thermoKind === "Línur" ? "Metrar" : "Fjöldi"}</label>
-            <input type="number" value={thermoAmount} onChange={(e) => setThermoAmount(e.target.value)} placeholder={thermoKind === "Línur" ? "t.d. 240" : "t.d. 4"} style={inputStyle} />
-          </div>
+          ))}
         </div>
       )}
 
-      {isOther && (
-        <div>
-          <div style={{ marginBottom:10 }}><label style={labelStyle}>Lýsing</label><input type="text" value={otherDesc} onChange={(e) => setOtherDesc(e.target.value)} placeholder="t.d. Instavolt primark logo" style={inputStyle} /></div>
-          <div style={{ marginBottom:10 }}><label style={labelStyle}>Fjöldi (valkvæmt)</label><input type="number" value={otherQty} onChange={(e) => setOtherQty(e.target.value)} placeholder="t.d. 3" style={inputStyle} /></div>
-        </div>
-      )}
-      {isGangbraut && (
-        <div>
-          <div style={{ marginBottom:10 }}><label style={labelStyle}>Stærð (cm)</label><select value={zebraSize} onChange={(e) => setZebraSize(e.target.value)} style={selectStyle}>{ZEBRA_SIZES.map((s) => <option key={s}>{s}</option>)}</select></div>
-          {zebraSize === "Sérsniðið" && <div style={{ marginBottom:10 }}><input type="text" value={zebraCustom} onChange={(e) => setZebraCustom(e.target.value)} placeholder="t.d. 50x180" style={inputStyle} /></div>}
-          <div style={{ marginBottom:10 }}><label style={labelStyle}>Fjöldi</label><input type="number" value={zebraQty} onChange={(e) => setZebraQty(e.target.value)} placeholder="t.d. 3" style={inputStyle} /></div>
-        </div>
-      )}
-      <div style={{ display:"flex", gap:8 }}><button onClick={handleAdd} style={btnPrimary}>Bæta við</button><button onClick={onCancel} style={btnSecondary}>Hætta við</button></div>
+      <div style={{ display:"flex", gap:8, marginTop:10 }}>
+        <button onClick={() => pick({ other:true, name:"Annað", unit:"stk" })} style={{ ...btnSecondary, flex:1 }}>Annað…</button>
+        <button onClick={onCancel} style={btnSecondary}>Hætta við</button>
+      </div>
     </div>
   );
 }
@@ -613,7 +677,7 @@ function LocationLog({ location, project, onUpdate, onDelete, hideName }) {
     setSyncStatus("syncing");
     const now = new Date();
     const timestamp = now.toLocaleString("en-GB", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
-    const row = [timestamp, project.name, project.region + (project.subRegion ? " > " + project.subRegion : ""), carsOf(project).join(" / "), location.name, item.type, item.label, item.meters || item.quantity || "", item.size || ""];
+    const row = [timestamp, project.name, project.region + (project.subRegion ? " > " + project.subRegion : ""), carsOf(project).join(" / "), location.name, item.type, item.label, item.meters || item.quantity || "", item.size || "", item.code || "", item.unit || ""];
     enqueue("log", row);
     setSyncStatus(navigator.onLine ? "ok" : "queued");
     setTimeout(() => setSyncStatus(null), 3000);

@@ -34,6 +34,7 @@ def ls(page, key):
 
 def log_meters(page, metres):
     page.get_by_role("button", name="+ Skrá vinnu").first.click()
+    page.get_by_role("button", name="Bílastæðalínur").first.click()
     page.get_by_placeholder("t.d. 150").fill(str(metres))
     page.get_by_role("button", name="Bæta við").first.click()
     page.wait_for_timeout(400)
@@ -60,7 +61,7 @@ with sync_playwright() as p:
     log_meters(page, 120)
     page.wait_for_timeout(800)
     logs = [x for x in state["posts"] if x.get("type") == "log"]
-    check("with signal: log reaches sheet", len(logs) == 1 and "120m" in json.dumps(logs[0], ensure_ascii=False))
+    check("with signal: log reaches sheet", len(logs) == 1 and "120 m" in json.dumps(logs[0], ensure_ascii=False))
     check("with signal: outbox empty", ls(page, "rml_outbox") in (None, []))
     check("with signal: projects saved & clean", not (ls(page, "rml_projects_mirror") or {}).get("dirty"))
     check("with signal: no amber badge", page.get_by_text("bíða").count() == 0 and page.get_by_text("bíður").count() == 0)
@@ -74,7 +75,7 @@ with sync_playwright() as p:
     ob = ls(page, "rml_outbox") or []
     check("no signal: nothing reached sheet", len(state["posts"]) == before)
     check("no signal: 2 logs waiting in outbox, in order",
-          len(ob) == 2 and "45m" in json.dumps(ob[0], ensure_ascii=False) and "30m" in json.dumps(ob[1], ensure_ascii=False))
+          len(ob) == 2 and "45 m" in json.dumps(ob[0], ensure_ascii=False) and "30 m" in json.dumps(ob[1], ensure_ascii=False))
     check("no signal: projects marked unsent", (ls(page, "rml_projects_mirror") or {}).get("dirty") is True)
     check("no signal: badge shows 2 waiting", page.get_by_text("2 bíða").count() > 0)
 
@@ -100,7 +101,7 @@ with sync_playwright() as p:
           f"{len(logs)} logs")
     order = [json.dumps(l, ensure_ascii=False) for l in logs]
     check("signal back: sent in the order they were done",
-          ["120m" in order[0], "45m" in order[1], "30m" in order[2], "15m" in order[3]] == [True]*4 if len(order) == 4 else False)
+          ["120 m" in order[0], "45 m" in order[1], "30 m" in order[2], "15 m" in order[3]] == [True]*4 if len(order) == 4 else False)
     sheet_items = sum(len(l["workItems"]) for pr in state["sheet_projects"] for l in pr["locations"])
     check("signal back: sheet projects now have all 4 entries", sheet_items == 4, f"{sheet_items} on sheet")
     check("signal back: outbox empty", ls(page, "rml_outbox") in (None, []))
