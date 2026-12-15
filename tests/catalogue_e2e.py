@@ -94,7 +94,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name=re.compile(r"^Annað \d")).click()
     check("legacy: own custom type kept under Annað", pg.get_by_role("button", name="Línumálun gamla").count() > 0)
     pg.get_by_role("button", name=re.compile(r"^Gangbrautir \d")).click()
-    check("Gangbrautir category holds painted, mössun and premark", all(pg.get_by_text(t).count() > 0 for t in ["Gangbrautir", "Gangbraut 50×100"]) and pg.locator("text=tgbr").count() > 0)
+    check("Gangbrautir category holds painted, mössun and premark", all(pg.get_by_text(t).count() > 0 for t in ["Gangbrautir", "Gangbraut 50×50"]) and pg.locator("text=tgbr").count() > 0)
     pg.get_by_role("button", name=re.compile(r"^Línur \d")).click()
     pg.get_by_role("button", name=re.compile(r"^Formerking")).first.click()
     pg.get_by_placeholder("t.d. 150").fill("40")

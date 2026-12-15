@@ -148,7 +148,7 @@ function carsLabel(project) {
 }
 
 const CHECKLIST_PRESETS = {
-  "Stencil": ["Fatlaður","Rafhleðsla","Ör","BUS","Rúta","Göngukall","Hjólhýsi","Hjól"],
+  "Stenslar": ["Fatlaður","Rafhleðsla","Ör","BUS","Rúta","Göngukall","Hjólhýsi","Hjól"],
   "Þríhyrningar": ["Þríhyrningar"],
   "Málning": ["Hvít málning","Gul málning","Blá málning (Fatlaðir)","Græn málning (Rafhleðsla)","Rauð málning"],
   "Tæki": ["Línuvél","Stencil-úðari","Loftpressa","Límband","Primer","Hreinsiefni"],
@@ -214,7 +214,7 @@ function NotesSection({ notes, onUpdate }) {
 function ChecklistSection({ checklist=[], onUpdate }) {
   const [showPresets, setShowPresets] = useState(false);
   const [customText, setCustomText] = useState("");
-  const [activeCategory, setActiveCategory] = useState("Stencil");
+  const [activeCategory, setActiveCategory] = useState("Stenslar");
   const toggle = (id) => onUpdate(checklist.map((i) => i.id===id ? {...i,done:!i.done} : i));
   const remove = (id) => onUpdate(checklist.filter((i) => i.id!==id));
   const addPreset = (label) => { if (checklist.some((i) => i.label===label)) return; onUpdate([...checklist, { id:Date.now()+Math.random(), label, done:false }]); };
@@ -409,7 +409,7 @@ const UNIT_LABEL = { m:"m", stk:"stk", m2:"m²" };
 const keyOf = (it) => it.code || "name:" + it.name;
 // Picker category. Gangbrautir get their own, whatever the method (málun, mössun, premark).
 const catOf = (it) => /^gangbraut/i.test(it.name) || it.code === "tgbr" ? "Gangbrautir" : it.group;
-const METHOD_LABEL = { "Stencil":"málun", "Línur":"málun", "Litir":"málun", "Premark":"premark", "Mössun":"mössun" };
+const METHOD_LABEL = { "Stenslar":"málun", "Línur":"málun", "Litir":"málun", "Premark":"premark", "Mössun":"mössun" };
 const AMBIGUOUS = new Set(Object.entries(CATALOGUE.reduce((m, i) => { m[i.name] = (m[i.name] || 0) + 1; return m; }, {}))
   .filter(([, n]) => n > 1).map(([name]) => name));
 // Painting is the default. Premark and mössun are always labelled, since they are
@@ -457,7 +457,7 @@ function legacyItems() {
   const lines = ["Bílastæðalínur með formerkingu", "Formerking", "Skott", "Kantlínur"]
     .map((n) => ({ code:null, name:n, group:"Línur", unit:"m" }));
   // Painted gangbraut: standard width 50 cm, pick the length, count pieces. Samantekt turns it into m².
-  const gangbraut = { code:null, name:"Gangbraut", group:"Stencil", unit:"stk", sizes:["50×300","50×260","50×250","50×240","50×200"] };
+  const gangbraut = { code:null, name:"Gangbraut", group:"Stenslar", unit:"stk", sizes:["50×300","50×260","50×250","50×240","50×200"] };
   const extra = [...new Set(custom)].filter((n) => !lines.some((l) => l.name === n))
     .map((n) => ({ code:null, name:n, group:"Annað", unit: unitOf(n) === "meters" ? "m" : "stk" }));
   return [...lines, gangbraut, ...extra];
